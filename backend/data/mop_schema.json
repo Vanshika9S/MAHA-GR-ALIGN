@@ -1,0 +1,59 @@
+{
+  "version": "1.0",
+  "description": "Maharashtra Manual of Office Procedure – required GR sections",
+  "sections": [
+    {
+      "id": "header",
+      "label": "Header Block",
+      "required": true,
+      "fields": ["gr_number", "department", "date", "subject"],
+      "description": "Official GR number, issuing department, date of issue, and subject line"
+    },
+    {
+      "id": "preamble",
+      "label": "Preamble / Background",
+      "required": true,
+      "min_words": 30,
+      "description": "Context and background explaining the need for this resolution"
+    },
+    {
+      "id": "references",
+      "label": "References",
+      "required": true,
+      "description": "List of cited GRs, Acts, Sections, and circulars that authorize or inform this resolution"
+    },
+    {
+      "id": "resolution_text",
+      "label": "Government Resolution / Order",
+      "required": true,
+      "min_words": 50,
+      "description": "The operative text – what is being resolved, ordered, or sanctioned"
+    },
+    {
+      "id": "financial_implications",
+      "label": "Financial Implications",
+      "required": false,
+      "description": "Budget head, sanctioned amount, and source of funds (required when funds are involved)"
+    },
+    {
+      "id": "distribution_list",
+      "label": "Distribution List",
+      "required": true,
+      "description": "List of offices/officials to whom copies are to be sent"
+    },
+    {
+      "id": "signature_block",
+      "label": "Sanction and Signature Block",
+      "required": true,
+      "fields": ["signatory_name", "designation", "department"],
+      "description": "Name, designation, and department of the authorizing officer"
+    }
+  ],
+  "formatting_rules": {
+    "gr_number_pattern": "^[A-Z]{2,6}/\\d{4}/CR-\\d+/[A-Z0-9-]+$",
+    "date_format": "DD/MM/YYYY",
+    "language": ["English", "Marathi"],
+    "font": "Times New Roman or equivalent serif",
+    "margins_cm": {"top": 2.5, "bottom": 2.5, "left": 3.0, "right": 2.5}
+  }
+}

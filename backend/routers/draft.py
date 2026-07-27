@@ -1,0 +1,117 @@
+import json
+import traceback
+from datetime import date
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from services.claude_client import complete
+from services.template_validator import validate_draft
+from db import get_db
+
+router = APIRouter(prefix="/api", tags=["draft"])
+
+DEPARTMENTS = ["Finance", "Revenue", "Agriculture", "Public Works", "Health"]
+
+
+class DraftRequest(BaseModel):
+    department: str
+    subject: str
+    purpose: str
+    key_points: list[str]
+    references: list[str] = []
+
+
+class DraftResponse(BaseModel):
+    draft: dict
+    validation: dict
+    draft_id: int
+
+
+SYSTEM_PROMPT = """You are an expert Maharashtra Government Resolution (GR) drafter.
+You produce GRs that strictly follow the Maharashtra Manual of Office Procedure (MOP) format.
+You always respond with a valid JSON object matching the schema provided. No markdown, no prose — only JSON."""
+
+
+def build_prompt(req: DraftRequest) -> str:
+    today = date.today().strftime("%d/%m/%Y")
+    key_points_text = "\n".join(f"- {p}" for p in req.key_points)
+    refs_text = "\n".join(f"- {r}" for r in req.references) if req.references else "None provided"
+
+    return f"""Draft a complete Maharashtra Government Resolution (GR) in strict MOP format.
+
+INPUT:
+Department: {req.department}
+Subject: {req.subject}
+Purpose: {req.purpose}
+Key Points to include:
+{key_points_text}
+References provided by user:
+{refs_text}
+Today's Date: {today}
+
+OUTPUT — return ONLY this JSON structure, no other text:
+{{
+  "header": {{
+    "gr_number": "generate a realistic GR number like {req.department[:3].upper()}/2024/CR-XXX/{req.department[:3].upper()}-1",
+    "department": "{req.department} Department",
+    "date": "{today}",
+    "subject": "{req.subject}"
+  }},
+  "preamble": "A detailed 80-120 word background paragraph explaining the context and need for this resolution.",
+  "references": [
+    "List each cited GR number, Act, Section, or circular as a separate string"
+  ],
+  "resolution_text": "The operative text of the resolution in numbered clauses (1), (2), (3) etc. Must be detailed, at least 150 words, and directly address all key points provided.",
+  "financial_implications": {{
+    "budget_head": "Relevant budget head code and description",
+    "estimated_annual_cost": "Amount in rupees or 'Not applicable'",
+    "source": "Consolidated Fund of State / Central Assistance / etc."
+  }},
+  "distribution_list": [
+    "List each recipient office or designation as a separate string — minimum 4 entries"
+  ],
+  "signature_block": {{
+    "signatory_name": "Full name of signing officer",
+    "designation": "Designation (e.g., Principal Secretary)",
+    "department": "{req.department} Department"
+  }}
+}}"""
+
+
+@router.post("/draft")
+async def create_draft(req: DraftRequest):
+    try:
+        if req.department not in DEPARTMENTS:
+            raise HTTPException(400, f"Department must be one of: {', '.join(DEPARTMENTS)}")
+
+        raw = complete(SYSTEM_PROMPT, build_prompt(req))
+
+        try:
+            start = raw.find("{")
+            end = raw.rfind("}") + 1
+            draft = json.loads(raw[start:end])
+        except Exception as e:
+            raise HTTPException(500, f"Failed to parse LLM response as JSON: {e}\nRaw: {raw[:500]}")
+
+        validation = validate_draft(draft)
+
+        db = await get_db()
+        try:
+            cursor = await db.execute(
+                "INSERT INTO drafts (department, subject, draft_json, validation_json) VALUES (?, ?, ?, ?)",
+                (req.department, req.subject, json.dumps(draft), json.dumps(validation)),
+            )
+            await db.commit()
+            draft_id = cursor.lastrowid
+        finally:
+            await db.close()
+
+        return {"draft": draft, "validation": validation, "draft_id": draft_id}
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        err = traceback.format_exc()
+        print("=== DRAFT ERROR ===")
+        print(err)
+        return JSONResponse(status_code=500, content={"detail": str(e), "traceback": err})

@@ -1,0 +1,75 @@
+import json
+from pathlib import Path
+
+SCHEMA_PATH = Path(__file__).parent.parent / "data" / "mop_schema.json"
+
+with open(SCHEMA_PATH, encoding="utf-8") as f:
+    MOP_SCHEMA = json.load(f)
+
+
+def validate_draft(draft: dict) -> dict:
+    """
+    Validate a generated GR draft dict against the MOP schema.
+    Returns {"valid": bool, "issues": [...], "score": int (0-100)}
+    """
+    issues = []
+    passed = 0
+    total = 0
+
+    for section in MOP_SCHEMA["sections"]:
+        sid = section["id"]
+        label = section["label"]
+        required = section.get("required", False)
+        total += 1
+
+        if sid not in draft or not draft[sid]:
+            if required:
+                issues.append({
+                    "severity": "error",
+                    "section": sid,
+                    "label": label,
+                    "message": f"Required section '{label}' is missing or empty.",
+                })
+            else:
+                issues.append({
+                    "severity": "info",
+                    "section": sid,
+                    "label": label,
+                    "message": f"Optional section '{label}' is not present.",
+                })
+            continue
+
+        passed += 1
+        value = draft[sid]
+
+        # Word count check
+        min_words = section.get("min_words")
+        if min_words and isinstance(value, str):
+            word_count = len(value.split())
+            if word_count < min_words:
+                issues.append({
+                    "severity": "warning",
+                    "section": sid,
+                    "label": label,
+                    "message": f"'{label}' has {word_count} words; minimum recommended is {min_words}.",
+                })
+
+        # Field presence check for header and signature
+        required_fields = section.get("fields", [])
+        if required_fields and isinstance(value, dict):
+            for field in required_fields:
+                if not value.get(field):
+                    issues.append({
+                        "severity": "warning",
+                        "section": sid,
+                        "label": label,
+                        "message": f"Field '{field}' is missing in '{label}'.",
+                    })
+
+    score = round((passed / total) * 100) if total > 0 else 0
+    errors = [i for i in issues if i["severity"] == "error"]
+    return {
+        "valid": len(errors) == 0,
+        "score": score,
+        "issues": issues,
+    }

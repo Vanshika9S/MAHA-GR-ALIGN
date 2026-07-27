@@ -1,0 +1,84 @@
+const BASE = '/api'
+
+export interface DraftRequest {
+  department: string
+  subject: string
+  purpose: string
+  key_points: string[]
+  references: string[]
+}
+
+export interface ValidationIssue {
+  severity: 'error' | 'warning' | 'info'
+  section: string
+  label: string
+  message: string
+}
+
+export interface DraftResponse {
+  draft: Record<string, unknown>
+  validation: {
+    valid: boolean
+    score: number
+    issues: ValidationIssue[]
+  }
+  draft_id: number
+}
+
+export interface AlignResponse {
+  references: {
+    gr_references: Array<{ gr_number: string; found: boolean; subject?: string; department?: string; warning?: string }>
+    act_references: Array<{ act: string; note: string }>
+    total_gr_citations: number
+    unverified_grs: number
+  }
+  conflicts: {
+    conflicts: Array<{
+      conflicting_gr: string
+      department: string
+      conflict_type: string
+      severity: 'high' | 'medium' | 'low'
+      explanation: string
+      recommendation: string
+    }>
+    corpus_size: number
+    summary: string
+  }
+  glossary: {
+    terms_found: number
+    findings: Array<{
+      english_term: string
+      marathi_equivalent: string
+      abbreviation?: string
+      domain?: string
+      suggestion: string
+    }>
+    note: string
+  }
+}
+
+export async function generateDraft(req: DraftRequest): Promise<DraftResponse> {
+  const res = await fetch(`${BASE}/draft`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.detail ?? `HTTP ${res.status}`)
+  }
+  return res.json()
+}
+
+export async function alignDraft(draft: Record<string, unknown>, department: string, draft_id?: number): Promise<AlignResponse> {
+  const res = await fetch(`${BASE}/align`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ draft, department, draft_id }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.detail ?? `HTTP ${res.status}`)
+  }
+  return res.json()
+}
