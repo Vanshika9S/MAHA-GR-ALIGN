@@ -70,7 +70,25 @@ export async function generateDraft(req: DraftRequest): Promise<DraftResponse> {
   return res.json()
 }
 
-export async function alignDraft(draft: Record<string, unknown>, department: string, draft_id?: number): Promise<AlignResponse> {
+export interface GlossaryTerm {
+  english: string
+  marathi: string
+  abbreviation?: string
+  domain?: string
+}
+
+export async function fetchDepartmentGlossary(department: string): Promise<GlossaryTerm[]> {
+  const res = await fetch(`${BASE}/glossary?department=${encodeURIComponent(department)}`)
+  if (!res.ok) return []
+  const data = await res.json()
+  return data.terms ?? []
+}
+
+export async function alignDraft(
+  draft: Record<string, unknown>,
+  department: string,
+  draft_id?: number
+): Promise<AlignResponse> {
   const res = await fetch(`${BASE}/align`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

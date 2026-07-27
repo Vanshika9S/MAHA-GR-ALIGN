@@ -1,151 +1,220 @@
-import { useState } from 'react'
-import DraftForm from './components/DraftForm'
-import DraftOutput from './components/DraftOutput'
-import AlignPanel from './components/AlignPanel'
-import { generateDraft, alignDraft } from './api'
-import type { DraftRequest, DraftResponse, AlignResponse } from './api'
+import { useState, useEffect } from 'react'
+import DraftWorkspace from './components/DraftWorkspace'
+import RightPanel from './components/RightPanel'
+import { generateDraft, alignDraft, fetchDepartmentGlossary } from './api'
+import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm } from './api'
 
-type Tab = 'draft' | 'align'
+type Tab = 'template' | 'references' | 'conflicts' | 'glossary'
+
+const DEPARTMENTS = ['Finance', 'Revenue', 'Agriculture', 'Public Works', 'Health']
+
+interface TemplateData {
+  valid: boolean
+  score: number
+  issues: ValidationIssue[]
+}
+
+function draftToText(draft: Record<string, unknown>): string {
+  const lines: string[] = []
+  const header = draft.header as Record<string, string> | undefined
+  if (header) {
+    lines.push(`GOVERNMENT OF MAHARASHTRA`)
+    lines.push(`${header.department?.toUpperCase()}`)
+    lines.push(`GR No.: ${header.gr_number}    Date: ${header.date}`)
+    lines.push(`Subject: ${header.subject}`)
+    lines.push('')
+  }
+  if (draft.preamble) {
+    lines.push('PREAMBLE')
+    lines.push(draft.preamble as string)
+    lines.push('')
+  }
+  const refs = draft.references as string[] | undefined
+  if (refs && refs.length > 0) {
+    lines.push('REFERENCES')
+    refs.forEach((r, i) => lines.push(`${i + 1}. ${r}`))
+    lines.push('')
+  }
+  if (draft.resolution_text) {
+    lines.push('GOVERNMENT RESOLUTION')
+    lines.push(draft.resolution_text as string)
+    lines.push('')
+  }
+  const fin = draft.financial_implications as Record<string, string> | undefined
+  if (fin && fin.estimated_annual_cost !== 'Not applicable') {
+    lines.push('FINANCIAL IMPLICATIONS')
+    lines.push(`Budget Head: ${fin.budget_head}`)
+    lines.push(`Estimated Cost: ${fin.estimated_annual_cost}`)
+    lines.push(`Source: ${fin.source}`)
+    lines.push('')
+  }
+  const dist = draft.distribution_list as string[] | undefined
+  if (dist && dist.length > 0) {
+    lines.push('DISTRIBUTION LIST')
+    dist.forEach((d, i) => lines.push(`${i + 1}. ${d}`))
+    lines.push('')
+  }
+  const sig = draft.signature_block as Record<string, string> | undefined
+  if (sig) {
+    lines.push('')
+    lines.push(sig.signatory_name ?? '')
+    lines.push(sig.designation ?? '')
+    lines.push(sig.department ?? '')
+  }
+  return lines.join('\n')
+}
 
 export default function App() {
-  const [draftLoading, setDraftLoading] = useState(false)
-  const [alignLoading, setAlignLoading] = useState(false)
-  const [draftResult, setDraftResult] = useState<DraftResponse | null>(null)
-  const [alignResult, setAlignResult] = useState<AlignResponse | null>(null)
+  const [department, setDepartment] = useState('Finance')
+  const [subject, setSubject] = useState('')
+  const [amount, setAmount] = useState('')
+  const [notes, setNotes] = useState('')
+  const [draftText, setDraftText] = useState('')
+  const [activeTab, setActiveTab] = useState<Tab>('template')
+
+  const [aiLoading, setAiLoading] = useState(false)
+  const [analyzeLoading, setAnalyzeLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [activeTab, setActiveTab] = useState<Tab>('draft')
-  const [lastDept, setLastDept] = useState('')
 
-  async function handleDraft(req: DraftRequest) {
-    setDraftLoading(true)
+  const [templateData, setTemplateData] = useState<TemplateData | null>(null)
+  const [alignData, setAlignData] = useState<AlignResponse | null>(null)
+  const [lastDraftRaw, setLastDraftRaw] = useState<DraftResponse | null>(null)
+  const [deptGlossary, setDeptGlossary] = useState<GlossaryTerm[]>([])
+
+  useEffect(() => {
+    const dept = department.replace(' Department', '')
+    fetchDepartmentGlossary(dept).then(setDeptGlossary)
+  }, [department])
+
+  async function handleAiAssist() {
+    if (!subject.trim()) {
+      setError('Please enter a subject before using AI Draft Assist.')
+      return
+    }
+    setAiLoading(true)
     setError(null)
-    setDraftResult(null)
-    setAlignResult(null)
-    setLastDept(req.department)
+    setActiveTab('template')
     try {
-      const res = await generateDraft(req)
-      setDraftResult(res)
-      setActiveTab('draft')
+      const keyPoints = notes.split('\n').map(s => s.trim()).filter(Boolean)
+      const amountNote = amount ? [`Amount involved: ${amount}`] : []
+      const res = await generateDraft({
+        department,
+        subject,
+        purpose: notes || subject,
+        key_points: [...keyPoints, ...amountNote].length > 0 ? [...keyPoints, ...amountNote] : [subject],
+        references: [],
+      })
+      setLastDraftRaw(res)
+      setDraftText(draftToText(res.draft))
+      setTemplateData(res.validation)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Unknown error')
     } finally {
-      setDraftLoading(false)
+      setAiLoading(false)
     }
   }
 
-  async function handleAlign() {
-    if (!draftResult) return
-    setAlignLoading(true)
+  async function handleAnalyze() {
+    if (!draftText.trim()) return
+    setAnalyzeLoading(true)
     setError(null)
+    setActiveTab('references')
     try {
-      const res = await alignDraft(draftResult.draft, lastDept, draftResult.draft_id)
-      setAlignResult(res)
-      setActiveTab('align')
+      const draft = lastDraftRaw?.draft ?? { resolution_text: draftText, preamble: draftText }
+      const res = await alignDraft(draft, department, lastDraftRaw?.draft_id)
+      setAlignData(res)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Unknown error')
     } finally {
-      setAlignLoading(false)
+      setAnalyzeLoading(false)
     }
   }
+
+  const score = templateData?.score ?? 0
+  const isCompliant = templateData?.valid ?? false
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[#0d1117] flex flex-col">
       {/* Header */}
-      <header className="bg-ashoka text-white shadow-md">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center gap-4">
-          <div className="text-3xl">🏛️</div>
+      <header className="flex items-center justify-between px-6 py-3 border-b border-[#21262d] bg-[#0d1117]">
+        <div className="flex items-center gap-3">
+          <span className="text-xl">🏛️</span>
           <div>
-            <h1 className="text-xl font-bold leading-tight">MAHA-GR-Align</h1>
-            <p className="text-xs text-blue-200">Maharashtra Government Resolution Drafting & Alignment Tool</p>
+            <span className="text-lg font-bold text-white">GR-</span>
+            <span className="text-lg font-bold text-orange-400">Setu</span>
+            <span className="ml-3 text-xs text-gray-500">Streamline Government Resolution processing.</span>
           </div>
-          <div className="ml-auto flex items-center gap-2 text-xs text-blue-200">
-            <span className="bg-saffron text-white px-2 py-0.5 rounded font-semibold">AI-Assisted</span>
-            <span>MOP-Compliant Drafting</span>
+        </div>
+
+        <div className="flex items-center gap-6">
+          {/* Compliance Seal */}
+          <div className="flex items-center gap-3">
+            <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold border-2 ${
+              isCompliant ? 'border-green-500 text-green-400' :
+              score > 0 ? 'border-yellow-500 text-yellow-400' :
+              'border-gray-600 text-gray-400'
+            }`}>
+              {score}
+            </div>
+            <div>
+              <div className="text-xs text-gray-500 uppercase tracking-widest">Compliance Seal</div>
+              <div className={`text-sm font-semibold ${isCompliant ? 'text-green-400' : score > 0 ? 'text-yellow-400' : 'text-gray-400'}`}>
+                {score === 0 ? 'Not compliant' : isCompliant ? 'Compliant' : 'Needs review'}
+              </div>
+            </div>
           </div>
+
+          {/* Department selector */}
+          <select
+            value={department}
+            onChange={e => setDepartment(e.target.value)}
+            className="bg-[#161b22] border border-[#30363d] text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-gray-400 cursor-pointer"
+          >
+            {DEPARTMENTS.map(d => (
+              <option key={d}>{d} Department</option>
+            ))}
+          </select>
         </div>
       </header>
 
-      <div className="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-8">
-        {/* Left — form */}
-        <div className="space-y-4">
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h2 className="text-base font-bold text-gray-800 mb-4 flex items-center gap-2">
-              <span>📝</span> Draft New GR
-            </h2>
-            <DraftForm onSubmit={handleDraft} loading={draftLoading} />
-          </div>
+      {/* Error banner */}
+      {error && (
+        <div className="mx-6 mt-3 bg-red-950/50 border border-red-800 rounded-lg px-4 py-2.5 text-red-400 text-sm flex items-center justify-between">
+          <span>{error}</span>
+          <button onClick={() => setError(null)} className="text-red-600 hover:text-red-400 ml-4">✕</button>
+        </div>
+      )}
 
-          {draftResult && (
-            <button
-              onClick={handleAlign}
-              disabled={alignLoading}
-              className="w-full bg-saffron text-white font-semibold py-2.5 rounded-lg hover:bg-orange-500 disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
-            >
-              <span>🔍</span>
-              {alignLoading ? 'Checking alignment…' : 'Run Alignment Checks'}
-            </button>
-          )}
+      {/* Main layout */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Left — Draft Workspace */}
+        <div className="flex-1 flex flex-col p-6 overflow-y-auto border-r border-[#21262d]">
+          <DraftWorkspace
+            department={department}
+            subject={subject} setSubject={setSubject}
+            amount={amount} setAmount={setAmount}
+            notes={notes} setNotes={setNotes}
+            draftText={draftText} setDraftText={setDraftText}
+            onAiAssist={handleAiAssist}
+            onAnalyze={handleAnalyze}
+            aiLoading={aiLoading}
+            analyzeLoading={analyzeLoading}
+            analyzed={alignData !== null}
+          />
         </div>
 
-        {/* Right — results */}
-        <div>
-          {error && (
-            <div className="mb-4 bg-red-50 border border-red-300 rounded-lg p-4 text-red-700 text-sm">
-              <span className="font-semibold">Error: </span>{error}
-            </div>
-          )}
-
-          {(draftResult || alignResult) && (
-            <>
-              {/* Tabs */}
-              <div className="flex gap-1 mb-4 bg-white border border-gray-200 rounded-lg p-1 w-fit">
-                <button
-                  onClick={() => setActiveTab('draft')}
-                  className={`px-4 py-1.5 rounded text-sm font-semibold transition-colors ${
-                    activeTab === 'draft' ? 'bg-ashoka text-white' : 'text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  GR Draft
-                </button>
-                <button
-                  onClick={() => setActiveTab('align')}
-                  disabled={!alignResult && !alignLoading}
-                  className={`px-4 py-1.5 rounded text-sm font-semibold transition-colors disabled:opacity-40 ${
-                    activeTab === 'align' ? 'bg-saffron text-white' : 'text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  Alignment
-                  {alignResult && (() => {
-                    const n = alignResult.conflicts.conflicts.length + alignResult.references.unverified_grs
-                    return n > 0 ? <span className="ml-1 bg-red-500 text-white rounded-full text-xs px-1.5">{n}</span> : null
-                  })()}
-                </button>
-              </div>
-
-              {activeTab === 'draft' && draftResult && <DraftOutput result={draftResult} />}
-              {activeTab === 'align' && (alignResult || alignLoading) && (
-                <AlignPanel result={alignResult!} loading={alignLoading} />
-              )}
-            </>
-          )}
-
-          {!draftResult && !draftLoading && (
-            <div className="flex flex-col items-center justify-center h-64 text-gray-400 border-2 border-dashed border-gray-200 rounded-xl">
-              <span className="text-5xl mb-3">📄</span>
-              <p className="text-sm">Fill the form and generate your first GR draft</p>
-            </div>
-          )}
-
-          {draftLoading && (
-            <div className="flex flex-col items-center justify-center h-64 text-gray-500">
-              <svg className="animate-spin h-10 w-10 mb-4 text-ashoka" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-              </svg>
-              <p className="text-sm">Drafting your Government Resolution…</p>
-              <p className="text-xs text-gray-400 mt-1">Claude is generating a MOP-compliant draft</p>
-            </div>
-          )}
+        {/* Right — Panel */}
+        <div className="w-[400px] flex flex-col p-6 overflow-y-auto">
+          <RightPanel
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            templateData={templateData}
+            alignData={alignData}
+            analyzeLoading={analyzeLoading}
+            aiLoading={aiLoading}
+            deptGlossary={deptGlossary}
+            department={department.replace(' Department', '')}
+          />
         </div>
       </div>
     </div>

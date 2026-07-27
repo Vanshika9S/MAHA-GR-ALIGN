@@ -1,0 +1,147 @@
+interface Props {
+  department: string
+  subject: string
+  setSubject: (v: string) => void
+  amount: string
+  setAmount: (v: string) => void
+  notes: string
+  setNotes: (v: string) => void
+  draftText: string
+  setDraftText: (v: string) => void
+  onAiAssist: () => void
+  onAnalyze: () => void
+  aiLoading: boolean
+  analyzeLoading: boolean
+  analyzed: boolean
+}
+
+function handleSavePdf(subject: string, draftText: string) {
+  const win = window.open('', '_blank')
+  if (!win) return
+  win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+  <title>${subject || 'Government Resolution'}</title>
+  <style>
+    body { font-family: 'Times New Roman', serif; font-size: 12pt; margin: 2.5cm 3cm 2.5cm 2.5cm; color: #000; }
+    h1 { font-size: 14pt; text-align: center; margin-bottom: 4px; }
+    .subtitle { text-align: center; font-size: 11pt; margin-bottom: 20px; color: #333; }
+    pre { white-space: pre-wrap; font-family: inherit; font-size: 12pt; line-height: 1.7; }
+    @media print { body { margin: 2cm; } }
+  </style>
+</head>
+<body>
+  <h1>GOVERNMENT OF MAHARASHTRA</h1>
+  <div class="subtitle">Government Resolution</div>
+  <pre>${draftText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
+  <script>window.onload = () => { window.print(); }<\/script>
+</body>
+</html>`)
+  win.document.close()
+}
+
+export default function DraftWorkspace({
+  subject, setSubject,
+  amount, setAmount,
+  notes, setNotes,
+  draftText, setDraftText,
+  onAiAssist, onAnalyze,
+  aiLoading, analyzeLoading,
+  analyzed,
+}: Props) {
+  return (
+    <div className="flex flex-col h-full">
+      {/* Workspace header */}
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="text-base font-semibold text-gray-200">Draft Workspace</h2>
+        <div className="flex gap-2">
+          <button
+            onClick={onAiAssist}
+            disabled={aiLoading || analyzeLoading}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-600 text-sm font-medium text-gray-300 hover:bg-[#21262d] disabled:opacity-40 transition-colors"
+          >
+            {aiLoading ? (
+              <>
+                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+                </svg>
+                Generating…
+              </>
+            ) : (
+              <>✦ AI Draft Assist</>
+            )}
+          </button>
+          <button
+            onClick={onAnalyze}
+            disabled={aiLoading || analyzeLoading || !draftText.trim()}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-700 hover:bg-red-600 text-white text-sm font-semibold disabled:opacity-40 transition-colors"
+          >
+            {analyzeLoading ? (
+              <>
+                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+                </svg>
+                Analyzing…
+              </>
+            ) : 'Analyze Draft'}
+          </button>
+
+          {/* PDF button — active only after analysis */}
+          <button
+            onClick={() => handleSavePdf(subject, draftText)}
+            disabled={!analyzed}
+            title={analyzed ? 'Save as PDF' : 'Run Analyze Draft first'}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
+              analyzed
+                ? 'border-orange-600 text-orange-400 hover:bg-orange-950/40 cursor-pointer'
+                : 'border-[#30363d] text-gray-600 cursor-not-allowed'
+            }`}
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v3a1 1 0 001 1h16a1 1 0 001-1v-3M3 7V4a1 1 0 011-1h5l2 2h7a1 1 0 011 1v3" />
+            </svg>
+            PDF
+          </button>
+        </div>
+      </div>
+
+      {/* Top fields */}
+      <div className="flex gap-3 mb-3">
+        <input
+          type="text"
+          placeholder="Subject of the GR"
+          value={subject}
+          onChange={e => setSubject(e.target.value)}
+          className="flex-1 bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-400"
+        />
+        <input
+          type="text"
+          placeholder="Amount, Rs. (optional)"
+          value={amount}
+          onChange={e => setAmount(e.target.value)}
+          className="w-48 bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-400"
+        />
+      </div>
+
+      {/* Notes */}
+      <textarea
+        placeholder="Officer's rough notes for AI Draft Assist (optional) — e.g. reasons, decisions, who's responsible…"
+        value={notes}
+        onChange={e => setNotes(e.target.value)}
+        rows={2}
+        className="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-gray-300 placeholder-gray-500 focus:outline-none focus:border-gray-400 resize-none mb-3"
+      />
+
+      {/* Main draft textarea */}
+      <textarea
+        placeholder={`Paste or write the full GR draft here, then click Analyze Draft…`}
+        value={draftText}
+        onChange={e => setDraftText(e.target.value)}
+        className="flex-1 w-full bg-[#fafaf7] text-gray-900 border border-[#30363d] rounded-lg px-4 py-3 text-sm font-mono leading-relaxed focus:outline-none focus:border-gray-400 resize-none min-h-[400px]"
+      />
+
+    </div>
+  )
+}

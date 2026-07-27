@@ -1,13 +1,30 @@
 import json
 import asyncio
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from services.reference_tracker import track_references
 from services.conflict_detector import detect_conflicts
-from services.glossary_checker import check_glossary
+from services.glossary_checker import check_glossary, GLOSSARY
 from db import get_db
 
 router = APIRouter(prefix="/api", tags=["align"])
+
+DOMAIN_MAP = {
+    "Finance": ["finance", "general"],
+    "Revenue": ["revenue", "general"],
+    "Agriculture": ["agriculture", "general"],
+    "Public Works": ["public_works", "general"],
+    "Health": ["health", "general"],
+}
+
+@router.get("/glossary")
+async def get_department_glossary(department: str = Query(...)):
+    domains = DOMAIN_MAP.get(department, ["general"])
+    dept_domain = domains[0]  # specific domain is always first
+    terms = [t for t in GLOSSARY if t.get("domain") in domains]
+    # department-specific first, general after
+    terms.sort(key=lambda t: 0 if t.get("domain") == dept_domain else 1)
+    return {"department": department, "terms": terms, "total": len(terms)}
 
 
 class AlignRequest(BaseModel):
