@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
+
 import DraftWorkspace from './components/DraftWorkspace'
 import RightPanel from './components/RightPanel'
 import HomePage from './components/HomePage'
-import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft , translateDraft} from './api'
-import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm } from './api'
+import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft, translateDraft, suggestPrecedents } from './api'
+import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm, PrecedentSuggestion } from './api'
 
 type Tab = 'template' | 'references' | 'conflicts' | 'glossary'
 
@@ -87,6 +88,8 @@ export default function App() {
   const [translateLoading, setTranslateLoading] = useState(false)
   const [showMarathi, setShowMarathi] = useState(false)
 
+  const [precedents, setPrecedents] = useState<PrecedentSuggestion[]>([])
+  const [precedentsLoading, setPrecedentsLoading] = useState(false)
 
   useEffect(() => {
     const dept = department.replace(' Department', '')
@@ -120,6 +123,7 @@ export default function App() {
       setAiLoading(false)
     }
   }
+
   async function handleTranslate() {
     if (!draftText.trim()) return
     setTranslateLoading(true)
@@ -133,6 +137,25 @@ export default function App() {
     } finally {
       setTranslateLoading(false)
     }
+  }
+
+  async function handleSuggestPrecedents() {
+    if (!subject.trim()) return
+    setPrecedentsLoading(true)
+    setError(null)
+    try {
+      const dept = department.replace(' Department', '')
+      const results = await suggestPrecedents(subject, notes || subject, dept)
+      setPrecedents(results)
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Could not fetch precedents')
+    } finally {
+      setPrecedentsLoading(false)
+    }
+  }
+
+  function handleAddPrecedentRef(grNumber: string) {
+    setNotes(prev => prev + (prev ? '\n' : '') + `Reference: ${grNumber}`)
   }
 
   async function handleAnalyze() {
@@ -237,6 +260,10 @@ export default function App() {
             aiLoading={aiLoading}
             analyzeLoading={analyzeLoading}
             analyzed={alignData !== null && score >= 60}
+            precedents={precedents}
+            onSuggestPrecedents={handleSuggestPrecedents}
+            precedentsLoading={precedentsLoading}
+            onAddPrecedentRef={handleAddPrecedentRef}
           />
         </div>
 
