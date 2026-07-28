@@ -8,6 +8,12 @@ export interface DraftRequest {
   key_points: string[]
   references: string[]
 }
+export interface PrecedentSuggestion {
+  gr_number: string
+  department: string
+  subject: string
+  relevance_reason: string
+}
 
 export interface ValidationIssue {
   severity: 'error' | 'warning' | 'info'
@@ -114,4 +120,21 @@ export async function translateDraft(text: string, department: string): Promise<
   }
   const data = await res.json()
   return data.marathi_text as string
+}
+export async function suggestPrecedents(
+  subject: string,
+  purpose: string,
+  department: string
+): Promise<PrecedentSuggestion[]> {
+  const res = await fetch(`${BASE}/precedents`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ subject, purpose, department }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.detail ?? `HTTP ${res.status}`)
+  }
+  const data = await res.json()
+  return data.suggestions ?? []
 }
