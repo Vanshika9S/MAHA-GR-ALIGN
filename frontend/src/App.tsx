@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
+import { generateDraft, alignDraft, fetchDepartmentGlossary, translateDraft } from './api'
 import DraftWorkspace from './components/DraftWorkspace'
 import RightPanel from './components/RightPanel'
-import { generateDraft, alignDraft, fetchDepartmentGlossary } from './api'
+
 import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm } from './api'
 
 type Tab = 'template' | 'references' | 'conflicts' | 'glossary'
@@ -81,6 +82,11 @@ export default function App() {
   const [lastDraftRaw, setLastDraftRaw] = useState<DraftResponse | null>(null)
   const [deptGlossary, setDeptGlossary] = useState<GlossaryTerm[]>([])
 
+  const [marathiText, setMarathiText] = useState('')
+  const [translateLoading, setTranslateLoading] = useState(false)
+  const [showMarathi, setShowMarathi] = useState(false)
+
+
   useEffect(() => {
     const dept = department.replace(' Department', '')
     fetchDepartmentGlossary(dept).then(setDeptGlossary)
@@ -111,6 +117,20 @@ export default function App() {
       setError(e instanceof Error ? e.message : 'Unknown error')
     } finally {
       setAiLoading(false)
+    }
+  }
+  async function handleTranslate() {
+    if (!draftText.trim()) return
+    setTranslateLoading(true)
+    setError(null)
+    try {
+      const dept = department.replace(' Department', '')
+      const marathi = await translateDraft(draftText, dept)
+      setMarathiText(marathi)
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Translation failed')
+    } finally {
+      setTranslateLoading(false)
     }
   }
 
@@ -190,6 +210,11 @@ export default function App() {
         {/* Left — Draft Workspace */}
         <div className="flex-1 flex flex-col p-6 overflow-y-auto border-r border-[#21262d]">
           <DraftWorkspace
+            marathiText={marathiText}
+            onTranslate={handleTranslate}
+            translateLoading={translateLoading}
+            showMarathi={showMarathi}
+            setShowMarathi={setShowMarathi}
             department={department}
             subject={subject} setSubject={setSubject}
             amount={amount} setAmount={setAmount}
