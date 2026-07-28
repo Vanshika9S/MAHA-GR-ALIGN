@@ -91,6 +91,19 @@ export async function fetchDepartmentGlossary(department: string): Promise<Gloss
   return data.terms ?? []
 }
 
+export async function validateFreeTextDraft(draft_text: string): Promise<DraftResponse['validation']> {
+  const res = await fetch(`${BASE}/validate-text`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ draft_text }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.detail ?? `HTTP ${res.status}`)
+  }
+  return res.json()
+}
+
 export async function alignDraft(
   draft: Record<string, unknown>,
   department: string,

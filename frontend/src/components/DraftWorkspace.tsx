@@ -24,6 +24,7 @@ interface Props {
   precedentsLoading: boolean
   onAddPrecedentRef: (grNumber: string) => void
   
+  
 }
 
 function handleSavePdf(subject: string, draftText: string) {
