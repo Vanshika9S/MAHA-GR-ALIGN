@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
-import { generateDraft, alignDraft, fetchDepartmentGlossary, translateDraft } from './api'
 import DraftWorkspace from './components/DraftWorkspace'
 import RightPanel from './components/RightPanel'
-import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft } from './api'
+import HomePage from './components/HomePage'
+import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft , translateDraft} from './api'
 import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm } from './api'
 
 type Tab = 'template' | 'references' | 'conflicts' | 'glossary'
