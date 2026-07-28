@@ -13,6 +13,11 @@ interface Props {
   aiLoading: boolean
   analyzeLoading: boolean
   analyzed: boolean
+  marathiText: string
+  onTranslate: () => void
+  translateLoading: boolean
+  showMarathi: boolean
+  setShowMarathi: (v: boolean) => void
 }
 
 function handleSavePdf(subject: string, draftText: string) {
@@ -47,7 +52,7 @@ export default function DraftWorkspace({
   draftText, setDraftText,
   onAiAssist, onAnalyze,
   aiLoading, analyzeLoading,
-  analyzed,
+  analyzed,marathiText, onTranslate, translateLoading, showMarathi, setShowMarathi,
 }: Props) {
   return (
     <div className="flex flex-col h-full">
@@ -104,6 +109,22 @@ export default function DraftWorkspace({
             </svg>
             PDF
           </button>
+          <button
+            onClick={() => { if (!marathiText) onTranslate(); setShowMarathi(!showMarathi) }}
+            disabled={translateLoading || !draftText.trim()}
+            title={showMarathi ? 'Hide Marathi version' : 'Generate/View Marathi version'}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-blue-600 text-sm font-medium text-blue-400 hover:bg-blue-950/40 disabled:opacity-40 transition-colors"
+          >
+            {translateLoading ? (
+              <>
+                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+                </svg>
+                Translating…
+              </>
+            ) : (showMarathi ? 'Hide मराठी' : 'मराठी')}
+          </button>
         </div>
       </div>
 
@@ -141,6 +162,18 @@ export default function DraftWorkspace({
         onChange={e => setDraftText(e.target.value)}
         className="flex-1 w-full bg-[#fafaf7] text-gray-900 border border-[#30363d] rounded-lg px-4 py-3 text-sm font-mono leading-relaxed focus:outline-none focus:border-gray-400 resize-none min-h-[400px]"
       />
+      {showMarathi && (
+        <div className="mt-3">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">
+            Marathi Version
+          </h3>
+          <textarea
+            readOnly
+            value={translateLoading ? 'भाषांतर होत आहे…' : marathiText}
+            className="w-full bg-[#fafaf7] text-gray-900 border border-[#30363d] rounded-lg px-4 py-3 text-sm leading-relaxed resize-none min-h-[300px]"
+          />
+        </div>
+      )}
 
     </div>
   )

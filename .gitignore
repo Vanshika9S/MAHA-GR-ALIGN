@@ -1,0 +1,20 @@
+# environment secrets
+.env
+backend/.env
+
+# python
+__pycache__/
+*.pyc
+venv/
+backend/venv/
+
+# node
+node_modules/
+frontend/node_modules/
+
+# database
+*.db
+backend/maha_gr.db
+
+# misc
+.DS_Store
