@@ -1,3 +1,4 @@
+
 const BASE = '/api'
 
 export interface DraftRequest {
@@ -112,4 +113,18 @@ export async function alignDraft(
     throw new Error(err.detail ?? `HTTP ${res.status}`)
   }
   return res.json()
+}
+
+export async function translateDraft(text: string, department: string): Promise<string> {
+  const res = await fetch(`${BASE}/translate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, department }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.detail ?? `HTTP ${res.status}`)
+  }
+  const data = await res.json()
+  return data.marathi_text as string
 }
