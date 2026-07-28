@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from db import init_db, seed_corpus
-from routers import draft, align
+from routers import draft, align, validate
 
 
 @asynccontextmanager
@@ -23,6 +23,7 @@ app.add_middleware(
 
 app.include_router(draft.router)
 app.include_router(align.router)
+app.include_router(validate.router)
 
 
 @app.get("/health")

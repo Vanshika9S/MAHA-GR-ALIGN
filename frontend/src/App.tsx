@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import DraftWorkspace from './components/DraftWorkspace'
 import RightPanel from './components/RightPanel'
-import { generateDraft, alignDraft, fetchDepartmentGlossary } from './api'
+import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft } from './api'
 import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm } from './api'
 
 type Tab = 'template' | 'references' | 'conflicts' | 'glossary'
@@ -121,8 +121,15 @@ export default function App() {
     setActiveTab('references')
     try {
       const draft = lastDraftRaw?.draft ?? { resolution_text: draftText, preamble: draftText }
-      const res = await alignDraft(draft, department, lastDraftRaw?.draft_id)
-      setAlignData(res)
+      const [alignRes, templateRes] = await Promise.all([
+        alignDraft(draft, department, lastDraftRaw?.draft_id),
+        validateFreeTextDraft(draftText),
+      ])
+      setAlignData(alignRes)
+      // Always re-check structure against the CURRENT text in the box —
+      // whether it was typed manually or is AI output the officer edited —
+      // rather than trusting a stale validation from generation time.
+      setTemplateData(templateRes)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Unknown error')
     } finally {
@@ -199,7 +206,7 @@ export default function App() {
             onAnalyze={handleAnalyze}
             aiLoading={aiLoading}
             analyzeLoading={analyzeLoading}
-            analyzed={alignData !== null}
+            analyzed={alignData !== null && score >= 60}
           />
         </div>
 
