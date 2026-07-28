@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { generateDraft, alignDraft, fetchDepartmentGlossary, translateDraft } from './api'
 import DraftWorkspace from './components/DraftWorkspace'
 import RightPanel from './components/RightPanel'
+import HomePage from './components/HomePage'
 
 import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm } from './api'
 
@@ -66,6 +67,7 @@ function draftToText(draft: Record<string, unknown>): string {
 }
 
 export default function App() {
+  const [page, setPage] = useState<'home' | 'app'>('home')
   const [department, setDepartment] = useState('Finance')
   const [subject, setSubject] = useState('')
   const [amount, setAmount] = useState('')
@@ -153,17 +155,21 @@ export default function App() {
   const score = templateData?.score ?? 0
   const isCompliant = templateData?.valid ?? false
 
+  if (page === 'home') return <HomePage onEnter={() => setPage('app')} />
+
   return (
     <div className="min-h-screen bg-[#0d1117] flex flex-col">
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-3 border-b border-[#21262d] bg-[#0d1117]">
         <div className="flex items-center gap-3">
-          <span className="text-xl">🏛️</span>
-          <div>
-            <span className="text-lg font-bold text-white">GR-</span>
-            <span className="text-lg font-bold text-orange-400">Setu</span>
-            <span className="ml-3 text-xs text-gray-500">Streamline Government Resolution processing.</span>
-          </div>
+          <button onClick={() => setPage('home')} className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+            <span className="text-xl">🏛️</span>
+            <div>
+              <span className="text-lg font-bold text-white">GR-</span>
+              <span className="text-lg font-bold text-orange-400">Setu</span>
+            </div>
+          </button>
+          <span className="text-xs text-gray-500">Streamline Government Resolution processing.</span>
         </div>
 
         <div className="flex items-center gap-6">
@@ -191,7 +197,7 @@ export default function App() {
             className="bg-[#161b22] border border-[#30363d] text-gray-200 text-sm rounded-lg px-3 py-2 focus:outline-none focus:border-gray-400 cursor-pointer"
           >
             {DEPARTMENTS.map(d => (
-              <option key={d}>{d} Department</option>
+              <option key={d} value={d}>{d} Department</option>
             ))}
           </select>
         </div>
