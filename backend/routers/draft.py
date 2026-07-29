@@ -139,7 +139,7 @@ INVALID: <one sentence explaining why>"""
     except HTTPException:
         raise
     except Exception as e:
-        err = traceback.format_exc()
-        print("=== DRAFT ERROR ===")
-        print(err)
-        return JSONResponse(status_code=500, content={"detail": str(e), "traceback": err})
+        print(traceback.format_exc())  # visible to YOU in the terminal, not the user
+        return JSONResponse(status_code=500, content={
+            "detail": "Draft generation is temporarily unavailable. Please try again in a moment."
+        })

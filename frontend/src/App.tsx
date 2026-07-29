@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
-import { generateDraft, alignDraft, fetchDepartmentGlossary, translateDraft } from './api'
+
 import DraftWorkspace from './components/DraftWorkspace'
 import RightPanel from './components/RightPanel'
 import HomePage from './components/HomePage'
-
-import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm } from './api'
+import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft, translateDraft, suggestPrecedents } from './api'
+import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm, PrecedentSuggestion } from './api'
 
 type Tab = 'template' | 'references' | 'conflicts' | 'glossary'
 
@@ -88,6 +88,8 @@ export default function App() {
   const [translateLoading, setTranslateLoading] = useState(false)
   const [showMarathi, setShowMarathi] = useState(false)
 
+  const [precedents, setPrecedents] = useState<PrecedentSuggestion[]>([])
+  const [precedentsLoading, setPrecedentsLoading] = useState(false)
 
   useEffect(() => {
     const dept = department.replace(' Department', '')
@@ -139,6 +141,7 @@ export default function App() {
       setAiLoading(false)
     }
   }
+
   async function handleTranslate() {
     if (!draftText.trim()) return
     setTranslateLoading(true)
@@ -154,6 +157,25 @@ export default function App() {
     }
   }
 
+  async function handleSuggestPrecedents() {
+    if (!subject.trim()) return
+    setPrecedentsLoading(true)
+    setError(null)
+    try {
+      const dept = department.replace(' Department', '')
+      const results = await suggestPrecedents(subject, notes || subject, dept)
+      setPrecedents(results)
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Could not fetch precedents')
+    } finally {
+      setPrecedentsLoading(false)
+    }
+  }
+
+  function handleAddPrecedentRef(grNumber: string) {
+    setNotes(prev => prev + (prev ? '\n' : '') + `Reference: ${grNumber}`)
+  }
+
   async function handleAnalyze() {
     if (!draftText.trim()) return
     setAnalyzeLoading(true)
@@ -161,8 +183,15 @@ export default function App() {
     setActiveTab('references')
     try {
       const draft = lastDraftRaw?.draft ?? { resolution_text: draftText, preamble: draftText }
-      const res = await alignDraft(draft, department, lastDraftRaw?.draft_id)
-      setAlignData(res)
+      const [alignRes, templateRes] = await Promise.all([
+        alignDraft(draft, department, lastDraftRaw?.draft_id),
+        validateFreeTextDraft(draftText),
+      ])
+      setAlignData(alignRes)
+      // Always re-check structure against the CURRENT text in the box —
+      // whether it was typed manually or is AI output the officer edited —
+      // rather than trusting a stale validation from generation time.
+      setTemplateData(templateRes)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Unknown error')
     } finally {
@@ -248,7 +277,11 @@ export default function App() {
             onAnalyze={handleAnalyze}
             aiLoading={aiLoading}
             analyzeLoading={analyzeLoading}
-            analyzed={alignData !== null}
+            analyzed={alignData !== null && score >= 60}
+            precedents={precedents}
+            onSuggestPrecedents={handleSuggestPrecedents}
+            precedentsLoading={precedentsLoading}
+            onAddPrecedentRef={handleAddPrecedentRef}
           />
         </div>
 

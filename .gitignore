@@ -1,4 +1,3 @@
-# environment secrets
 .env
 backend/.env
 

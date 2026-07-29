@@ -1,3 +1,4 @@
+import type { PrecedentSuggestion } from '../api'
 interface Props {
   department: string
   subject: string
@@ -18,6 +19,12 @@ interface Props {
   translateLoading: boolean
   showMarathi: boolean
   setShowMarathi: (v: boolean) => void
+  precedents: PrecedentSuggestion[]
+  onSuggestPrecedents: () => void
+  precedentsLoading: boolean
+  onAddPrecedentRef: (grNumber: string) => void
+  
+  
 }
 
 function handleSavePdf(subject: string, draftText: string) {
@@ -52,7 +59,9 @@ export default function DraftWorkspace({
   draftText, setDraftText,
   onAiAssist, onAnalyze,
   aiLoading, analyzeLoading,
-  analyzed,marathiText, onTranslate, translateLoading, showMarathi, setShowMarathi,
+  analyzed,marathiText, onTranslate, translateLoading, showMarathi,
+   setShowMarathi,precedents, onSuggestPrecedents,
+    precedentsLoading, onAddPrecedentRef,
 }: Props) {
   return (
     <div className="flex flex-col h-full">
@@ -60,6 +69,22 @@ export default function DraftWorkspace({
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-base font-semibold text-gray-200">Draft Workspace</h2>
         <div className="flex gap-2">
+          <button
+            onClick={onSuggestPrecedents}
+            disabled={precedentsLoading || !subject.trim()}
+            title={subject.trim() ? 'Find relevant prior GRs' : 'Enter a subject first'}
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-purple-600 text-sm font-medium text-purple-400 hover:bg-purple-950/40 disabled:opacity-40 transition-colors"
+          >
+            {precedentsLoading ? (
+              <>
+                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+                </svg>
+                Finding…
+              </>
+            ) : '📚 Suggest Precedents'}
+          </button>
           <button
             onClick={onAiAssist}
             disabled={aiLoading || analyzeLoading}
@@ -145,6 +170,28 @@ export default function DraftWorkspace({
           className="w-48 bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-400"
         />
       </div>
+      {precedents.length > 0 && (
+        <div className="mb-3 space-y-2">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Suggested Precedents</h3>
+          {precedents.map((p, i) => (
+            <div key={i} className="border border-purple-800 bg-purple-950/20 rounded-lg px-3 py-2 text-sm flex items-start justify-between gap-3">
+              <div>
+                <div className="font-semibold text-purple-300">
+                  {p.gr_number} <span className="text-gray-500 font-normal">— {p.department}</span>
+                </div>
+                <div className="text-gray-400 text-xs mb-1">{p.subject}</div>
+                <div className="text-gray-300 text-xs">{p.relevance_reason}</div>
+              </div>
+              <button
+                onClick={() => onAddPrecedentRef(p.gr_number)}
+                className="shrink-0 px-2 py-1 rounded border border-purple-600 text-purple-400 text-xs hover:bg-purple-900/40"
+              >
+                + Add
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Notes */}
       <textarea
