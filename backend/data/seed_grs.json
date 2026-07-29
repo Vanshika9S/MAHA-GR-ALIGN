@@ -1,110 +1,68 @@
 {
-  "version": "1.0",
+  "version": "3.0",
   "corpus": [
     {
-      "id": "FIN/2023/CR-001/FIN-1",
-      "gr_number": "FIN/2023/CR-001/FIN-1",
-      "department": "Finance",
-      "date": "15/03/2023",
-      "subject": "Revision of Travelling Allowance Rules for State Government Employees",
-      "preamble": "The State Government has been receiving representations from various employee associations regarding revision of Travelling Allowance (TA) and Daily Allowance (DA) rates, which have not been revised since 2018. In view of the increased cost of living and transportation costs, the Government has decided to revise the TA/DA rules for all state government employees with effect from 01/04/2023.",
-      "references": ["FIN/2018/CR-045/FIN-2", "Maharashtra Civil Services (TA) Rules 1961", "Section 3 of Maharashtra Civil Services Act 1983"],
-      "resolution_text": "Government is pleased to revise the Travelling Allowance and Daily Allowance rates for all state government employees as follows: (1) Grade A Officers (Pay Band ₹56,100 and above): TA at actuals for AC First Class train travel; DA ₹800 per day. (2) Grade B Officers (Pay Band ₹35,400 to ₹56,099): TA for AC Second Class; DA ₹600 per day. (3) Grade C Employees (Pay Band below ₹35,400): TA for Sleeper Class; DA ₹400 per day. These revised rates shall come into effect from 01/04/2023 and shall supersede all previous orders on the subject.",
+      "id": "AGR/2023/CR-045/AGR-5",
+      "gr_number": "AGR/2023/CR-045/AGR-5",
+      "department": "Agriculture",
+      "date": "05/06/2023",
+      "subject": "Namo Shetkari Mahasanman Nidhi Yojana – Implementation and Release of State Share of Farmer Income Support",
+      "preamble": "The Government of Maharashtra has decided to extend additional financial support of ₹6,000 per year to all farmers holding 7/12 extract (Satbara), in addition to the ₹6,000 per year under the Central Government's PM-KISAN scheme. Named 'Namo Shetkari Mahasanman Nidhi Yojana', this scheme doubles the income support received by eligible farmers to ₹12,000 per year, providing direct benefit to over 1.15 crore farmer families of Maharashtra.",
+      "references": [
+        "PM-KISAN Scheme Guidelines 2019 (Government of India, Ministry of Agriculture)",
+        "Maharashtra Budget 2023-24 Announcement by Chief Minister",
+        "Maharashtra Land Revenue Code Section 149 (Satbara records)",
+        "Direct Benefit Transfer Mission Guidelines (GOI)",
+        "Aadhaar Act 2016 Section 7 (Aadhaar-linked DBT)"
+      ],
+      "resolution_text": "Government hereby launches the Namo Shetkari Mahasanman Nidhi Yojana with the following provisions: (1) Eligibility: All farmers registered under PM-KISAN with valid Satbara (7/12 extract) in their name as on 01/06/2023 are eligible. (2) Benefit: ₹6,000 per year per farmer family, paid in three equal installments of ₹2,000 each in June, October, and February of each financial year, mirroring the PM-KISAN installment schedule. (3) Delivery: Benefits shall be credited directly through Direct Benefit Transfer (DBT) to the Aadhaar-linked bank account registered under PM-KISAN. No separate registration is required. (4) Finance Department shall release ₹6,900 crore from the Consolidated Fund of State for the first year of implementation. (5) Agriculture Commissioner shall be the nodal officer. District Superintendents of Agriculture shall verify and maintain beneficiary lists updated from PM-KISAN portal. (6) Exclusions: The same categories excluded under PM-KISAN (institutional landholders, former/present holders of constitutional posts, serving/retired government employees above Class-IV, income taxpayers) shall be excluded. (7) Grievance redressal: Online portal to be created at mahaagri.gov.in within 30 days of this GR.",
       "financial_implications": {
-        "budget_head": "2070-Other Administrative Services-01-Establishment Expenses",
-        "estimated_annual_cost": "₹45 crore",
+        "budget_head": "2401-Crop Husbandry-107-Farmer Income Support-Namo Shetkari Mahasanman Nidhi",
+        "estimated_annual_cost": "₹6,900 crore",
         "source": "Consolidated Fund of State"
       },
-      "distribution_list": ["All Departments", "Accountant General Maharashtra", "Finance Controller", "All District Collectors", "Pay and Accounts Officers"],
-      "signatory": {"name": "Rajesh Kumar Sharma", "designation": "Principal Secretary (Finance)", "department": "Finance Department"},
-      "keywords": ["travelling allowance", "daily allowance", "TA/DA", "state employees", "pay revision"],
+      "distribution_list": [
+        "Finance Department",
+        "Agriculture Commissioner Maharashtra",
+        "National Informatics Centre Maharashtra (for portal development)",
+        "All District Collectors",
+        "All Superintendents of Agriculture (36 districts)",
+        "NABARD Maharashtra (banking coordination)",
+        "State Level Bankers Committee"
+      ],
+      "signatory": {"name": "Sunil Chavan", "designation": "Principal Secretary (Agriculture)", "department": "Agriculture and Padum Department"},
+      "keywords": ["Namo Shetkari", "Mahasanman Nidhi", "PM-KISAN", "farmer income support", "DBT", "direct benefit transfer", "Satbara", "1.15 crore farmers", "₹6000", "₹12000"],
       "status": "active"
     },
     {
-      "id": "FIN/2023/CR-018/FIN-3",
-      "gr_number": "FIN/2023/CR-018/FIN-3",
+      "id": "FIN/2019/CR-012/FIN-7",
+      "gr_number": "FIN/2019/CR-012/FIN-7",
       "department": "Finance",
-      "date": "10/07/2023",
-      "subject": "Delegation of Financial Powers to District Collectors for Emergency Relief Works",
-      "preamble": "Natural calamities and emergencies require immediate financial sanctions at district level without waiting for state-level approvals. The Government has reviewed the existing financial delegation framework and found it inadequate for swift disaster response. This resolution enhances financial powers delegated to District Collectors for emergency relief operations.",
-      "references": ["FIN/2019/CR-022/FIN-1", "Maharashtra Natural Calamity Relief Fund Rules 1983", "Section 33 of Maharashtra Land Revenue Code"],
-      "resolution_text": "Government hereby delegates enhanced financial powers to District Collectors as follows: (1) Immediate relief operations up to ₹10 lakh per incident without prior sanction. (2) Procurement of emergency materials up to ₹25 lakh under emergency purchase rules. (3) Engagement of temporary workers for up to 30 days at approved daily wages. These delegated powers are exercisable only during declared natural calamities or public emergencies and must be reported to the Finance Department within 72 hours.",
+      "date": "25/01/2019",
+      "subject": "Implementation of 7th Pay Commission Recommendations – Revised Pay Scales for Maharashtra State Government Employees",
+      "preamble": "The Government of Maharashtra appointed the Maharashtra 7th Pay Commission under the chairmanship of K.P. Bakshi. The Commission submitted its report recommending revised pay scales for all categories of state government employees. Government has accepted the Commission's recommendations with certain modifications and decided to implement revised pay scales with effect from 01/01/2016, with arrears to be paid in installments.",
+      "references": [
+        "Maharashtra 7th Pay Commission Report 2018 (K.P. Bakshi Commission)",
+        "FIN/2016/CR-008/FIN-1 (Interim Relief Orders)",
+        "Maharashtra Civil Services (Revised Pay) Rules 2019",
+        "Article 309 of Constitution of India",
+        "Central Government 7th CPC Notification dated 25/07/2016 (reference for fitment factor)"
+      ],
+      "resolution_text": "Government hereby revises the pay scales for all state government employees as follows: (1) All existing pay bands and grade pays are replaced by a new Pay Matrix with 18 Levels. Level 1 (erstwhile Group D) starts at ₹15,900 and Level 18 (Chief Secretary equivalent) reaches ₹2,50,000. (2) Fitment factor of 2.57 shall be applied to the Basic Pay (Pay in Pay Band + Grade Pay) as on 31/12/2015 to arrive at the revised pay. (3) Arrears from 01/01/2016 to date of this order shall be paid in two equal installments: first installment in financial year 2019-20 and second installment in 2020-21. (4) Dearness Allowance of 7% (as applicable on 01/01/2016) shall be merged with Basic Pay for the purpose of fitment calculation. (5) House Rent Allowance, Transport Allowance, and Medical Allowance shall be revised under subsequent orders. (6) The revised pay structure is applicable to all regular employees of the State Government, State Government corporations, and aided institutions that follow state pay scales. The Accountant General Maharashtra and all Pay and Accounts Officers shall implement these orders with immediate effect.",
       "financial_implications": {
-        "budget_head": "2245-Relief on account of Natural Calamities",
-        "estimated_annual_cost": "Subject to actuals",
-        "source": "State Disaster Response Fund"
-      },
-      "distribution_list": ["Revenue Department", "All District Collectors", "Divisional Commissioners", "Finance Department", "Disaster Management Cell"],
-      "signatory": {"name": "Priya Deshmukh", "designation": "Secretary (Finance)", "department": "Finance Department"},
-      "keywords": ["financial delegation", "district collector", "emergency relief", "disaster", "financial powers"],
-      "status": "active"
-    },
-    {
-      "id": "FIN/2024/CR-007/FIN-2",
-      "gr_number": "FIN/2024/CR-007/FIN-2",
-      "department": "Finance",
-      "date": "22/01/2024",
-      "subject": "Revised Guidelines for Grant-in-Aid to Local Self-Government Bodies",
-      "preamble": "The State Government provides Grant-in-Aid to Municipal Corporations, Municipal Councils, and Gram Panchayats for development works. Audit observations have indicated inconsistencies in utilization of such grants. This resolution prescribes uniform guidelines for release, utilization, and audit of grant-in-aid to all local self-government bodies.",
-      "references": ["FIN/2020/CR-031/FIN-1", "Maharashtra Municipal Corporations Act 1949", "Maharashtra Gram Panchayat Act 1958", "Section 45 Maharashtra Finance Commission Report 2021"],
-      "resolution_text": "The following uniform guidelines shall govern Grant-in-Aid to Local Self-Government Bodies: (1) Grants shall be released in two equal installments — April and October of each financial year. (2) Utilization Certificate (UC) for 75% of previous grant is mandatory before release of next installment. (3) Unspent grants exceeding 10% of total sanctioned amount must be refunded to State Government. (4) All works above ₹5 lakh must be tendered through GEM portal. These guidelines supersede all previous orders and shall be enforced from 01/04/2024.",
-      "financial_implications": {
-        "budget_head": "2515-Other Rural Development Programmes",
-        "estimated_annual_cost": "₹2,800 crore (aggregate across all LSGBs)",
+        "budget_head": "2070-Other Administrative Services-01-Salaries (all departments)",
+        "estimated_annual_cost": "₹23,500 crore additional annual recurring liability",
         "source": "Consolidated Fund of State"
       },
-      "distribution_list": ["Urban Development Department", "Rural Development Department", "All Municipal Corporations", "All District Collectors", "Accountant General Maharashtra"],
-      "signatory": {"name": "Rajesh Kumar Sharma", "designation": "Principal Secretary (Finance)", "department": "Finance Department"},
-      "keywords": ["grant-in-aid", "local self-government", "municipal", "gram panchayat", "utilization certificate"],
-      "status": "active"
-    },
-    {
-      "id": "REV/2022/CR-014/REV-2",
-      "gr_number": "REV/2022/CR-014/REV-2",
-      "department": "Revenue",
-      "date": "05/09/2022",
-      "subject": "Streamlining Land Acquisition Process for Public Infrastructure Projects",
-      "preamble": "Land acquisition for public infrastructure projects has been delayed due to procedural bottlenecks and lack of coordination between the Revenue Department and implementing agencies. The Government has decided to streamline the land acquisition process by prescribing clear timelines and single-window facilitation under the Maharashtra Land Revenue Code.",
-      "references": ["Right to Fair Compensation and Transparency in Land Acquisition Act 2013", "Maharashtra Land Revenue Code Section 22", "REV/2019/CR-008/REV-1", "Maharashtra Regional and Town Planning Act 1966"],
-      "resolution_text": "The following streamlined procedure is prescribed for land acquisition for public infrastructure: (1) Social Impact Assessment to be completed within 60 days of notification. (2) Award declaration to be made within 12 months of SIA completion. (3) Compensation payment to landowners within 3 months of award. (4) A Single Window Committee under the Divisional Commissioner shall review status monthly. (5) Any delay beyond prescribed timelines must be reported to the Revenue Department with reasons. This procedure applies to all acquisitions for roads, bridges, dams, and other public utilities.",
-      "financial_implications": null,
-      "distribution_list": ["Public Works Department", "Water Resources Department", "All Divisional Commissioners", "All District Collectors", "Revenue and Forest Department"],
-      "signatory": {"name": "Sunita Rao", "designation": "Principal Secretary (Revenue)", "department": "Revenue Department"},
-      "keywords": ["land acquisition", "infrastructure", "MLRC", "compensation", "social impact assessment"],
-      "status": "active"
-    },
-    {
-      "id": "REV/2023/CR-029/REV-1",
-      "gr_number": "REV/2023/CR-029/REV-1",
-      "department": "Revenue",
-      "date": "18/11/2023",
-      "subject": "Regularization of Unauthorized Constructions in Rural Areas under MLRC",
-      "preamble": "A large number of unauthorized constructions on agricultural and non-agricultural land in rural Maharashtra have remained unresolved for years, creating legal uncertainty for residents. The Government, after deliberation, has decided to provide a one-time regularization scheme for eligible constructions under Section 53 of the Maharashtra Land Revenue Code, subject to payment of prescribed compounding fees.",
-      "references": ["Maharashtra Land Revenue Code Section 53 and 59", "REV/2015/CR-011/REV-3", "Supreme Court Order dated 12/08/2022 in WP 1456/2021", "Maharashtra Zilla Parishad Act Section 72"],
-      "resolution_text": "Government hereby introduces a one-time regularization scheme for unauthorized constructions with the following conditions: (1) Only constructions completed before 31/12/2021 are eligible. (2) Residential structures up to 150 sq. metres are covered; commercial structures are excluded. (3) Structures on forest land, flood plains, or notified eco-sensitive zones are ineligible. (4) Compounding fee: ₹500/sq. metre for residential; ₹1,000/sq. metre for mixed use. (5) Applications to be submitted online via MahaOnline portal within 6 months of this GR. Collectors shall dispose of all applications within 3 months of receipt.",
-      "financial_implications": {
-        "budget_head": "0029-Land Revenue-101-Land Revenue",
-        "estimated_annual_cost": "Revenue of approximately ₹350 crore expected",
-        "source": "N/A (revenue measure)"
-      },
-      "distribution_list": ["Urban Development Department", "All Divisional Commissioners", "All District Collectors", "Gram Panchayats (through ZPs)", "MahaOnline Portal Authority"],
-      "signatory": {"name": "Sunita Rao", "designation": "Principal Secretary (Revenue)", "department": "Revenue Department"},
-      "keywords": ["regularization", "unauthorized construction", "rural areas", "MLRC", "compounding fee"],
-      "status": "active"
-    },
-    {
-      "id": "REV/2024/CR-003/REV-4",
-      "gr_number": "REV/2024/CR-003/REV-4",
-      "department": "Revenue",
-      "date": "09/02/2024",
-      "subject": "Digital Satbara (7/12 Extract) – Mandatory Online Access and Phasing Out of Manual Records",
-      "preamble": "The Maharashtra Government has been implementing digital land records under the Digital India Land Records Modernization Programme. All Satbara (7/12) records have been digitized. This resolution mandates exclusive use of digital Satbara extracts for all official purposes and phases out manual/paper-based Satbara records to eliminate fraudulent entries.",
-      "references": ["Maharashtra Land Revenue Code Section 149", "Digital India Land Records Modernisation Programme Guidelines 2021", "REV/2021/CR-019/REV-2", "IT Act 2000 Section 4"],
-      "resolution_text": "Government directs as follows: (1) With effect from 01/04/2024, only digitally-signed Satbara extracts downloaded from the MahaBhumi portal shall be valid for all official purposes including court proceedings, bank loans, and government schemes. (2) All Tahasildar offices must disable manual issuance of Satbara extracts by 31/03/2024. (3) Citizens may download Satbara extracts free of charge from mahabhumi.gov.in. (4) Banks and financial institutions shall not accept handwritten Satbara extracts. (5) Violations by officials shall attract disciplinary action under Maharashtra Civil Services (Conduct) Rules 1979.",
-      "financial_implications": null,
-      "distribution_list": ["Finance Department", "All District Collectors", "All Tahasildars", "National Informatics Centre Maharashtra", "Banks and Financial Institutions (through SLBC)"],
-      "signatory": {"name": "Vikram Patil", "designation": "Secretary (Revenue)", "department": "Revenue Department"},
-      "keywords": ["satbara", "digital land records", "7/12 extract", "MahaBhumi", "land records modernisation"],
+      "distribution_list": [
+        "All Departments and Heads of Department",
+        "Accountant General Maharashtra (Audit and Accounts)",
+        "All Pay and Accounts Officers",
+        "Finance Controller, Maharashtra",
+        "All District Collectors and Treasury Offices"
+      ],
+      "signatory": {"name": "Sudhir Mungantiwar", "designation": "Finance Minister, Maharashtra", "department": "Finance Department"},
+      "keywords": ["7th pay commission", "pay revision", "pay matrix", "fitment factor 2.57", "salary revision", "state employees", "arrears", "K.P. Bakshi", "18 levels", "pay band", "grade pay"],
       "status": "active"
     },
     {
@@ -112,147 +70,31 @@
       "gr_number": "AGR/2022/CR-011/AGR-1",
       "department": "Agriculture",
       "date": "01/06/2022",
-      "subject": "Implementation of Pradhan Mantri Fasal Bima Yojana – State Share of Premium for Kharif 2022",
-      "preamble": "Pradhan Mantri Fasal Bima Yojana (PMFBY) provides crop insurance to farmers against crop loss due to natural calamities. The Government of India and State Government share the premium subsidy. The Agriculture Department has worked out the State's share for Kharif season 2022 and seeks sanction for release of funds to implementing insurance companies.",
-      "references": ["PMFBY Guidelines 2020 (GOI)", "AGR/2021/CR-009/AGR-2", "FIN/2022/CR-041/FIN-1", "Maharashtra Agriculture Produce Markets Act 1963"],
-      "resolution_text": "Government hereby sanctions release of State share of premium subsidy amounting to ₹1,250 crore for Pradhan Mantri Fasal Bima Yojana for Kharif 2022 season. The amount shall be disbursed to empanelled insurance companies (Agriculture Insurance Company of India Ltd, HDFC Ergo, ICICI Lombard) in proportion to enrolled farmers in each company. The Agriculture Commissioner shall ensure enrolment of at least 60 lakh farmers. District-wise targets are appended in Schedule-I. Insurance companies must settle all claims within 45 days of crop cutting experiments.",
+      "subject": "Pradhan Mantri Fasal Bima Yojana – Release of State Share of Premium Subsidy for Kharif 2022",
+      "preamble": "Pradhan Mantri Fasal Bima Yojana (PMFBY) provides crop insurance to farmers against crop loss due to natural calamities, pests, and diseases. The premium is shared between the Government of India, State Government, and farmers. The Agriculture Department has computed the State's actuarial premium share for Kharif 2022 and this resolution sanctions its release to implementing insurance companies.",
+      "references": [
+        "PMFBY Operational Guidelines 2020 (Ministry of Agriculture & Farmers Welfare, GOI)",
+        "AGR/2021/CR-009/AGR-2 (State share for Kharif 2021)",
+        "Maharashtra Agricultural Produce Markets (Regulation) Act 1963",
+        "FIN/2022/CR-041/FIN-1 (Budget allocation for crop insurance 2022-23)",
+        "Union Cabinet approval for PMFBY premium ratio dated 13/05/2020"
+      ],
+      "resolution_text": "Government hereby sanctions release of State share of premium subsidy for Pradhan Mantri Fasal Bima Yojana for Kharif 2022 season: (1) Total State premium share: ₹1,250 crore to be released to empanelled insurance companies — Agriculture Insurance Company of India Ltd (AIC), HDFC Ergo General Insurance, and ICICI Lombard General Insurance — in proportion to the number of enrolled farmers in each company's allocated districts. (2) District-wise empanelment and enrolled farmer targets are appended as Schedule-I to this GR. (3) The Agriculture Commissioner shall ensure enrollment of minimum 60 lakh farmer accounts through banks and Common Service Centres by the notified cut-off date. (4) Insurance companies must complete settlement of all crop loss claims within 45 days of receipt of Crop Cutting Experiment (CCE) data from the State. (5) Farmers' share of premium: maximum 2% of Sum Insured for Kharif food crops and oilseeds; 5% for Annual Commercial and Horticultural crops. (6) Finance Department shall release funds to AIC as nodal insurer within 15 days of this GR.",
       "financial_implications": {
-        "budget_head": "2401-Crop Husbandry-107-Crop Insurance",
-        "estimated_annual_cost": "₹1,250 crore",
-        "source": "Consolidated Fund of State"
+        "budget_head": "2401-Crop Husbandry-107-Crop Insurance-PMFBY",
+        "estimated_annual_cost": "₹1,250 crore (State premium share, Kharif 2022)",
+        "source": "Consolidated Fund of State (State Plan)"
       },
-      "distribution_list": ["Finance Department", "Agriculture Commissioner", "All District Collectors", "Agriculture Insurance Company", "Banks (through NABARD Maharashtra)"],
+      "distribution_list": [
+        "Finance Department",
+        "Agriculture Commissioner Maharashtra",
+        "All District Collectors (Nodal PMFBY officers)",
+        "Agriculture Insurance Company of India Ltd (AIC)",
+        "NABARD Maharashtra (for bank coordination)",
+        "State Level Bankers Committee"
+      ],
       "signatory": {"name": "Anand Kulkarni", "designation": "Principal Secretary (Agriculture)", "department": "Agriculture Department"},
-      "keywords": ["PMFBY", "crop insurance", "kharif", "premium subsidy", "farmer", "natural calamity"],
-      "status": "active"
-    },
-    {
-      "id": "AGR/2023/CR-006/AGR-3",
-      "gr_number": "AGR/2023/CR-006/AGR-3",
-      "department": "Agriculture",
-      "date": "28/03/2023",
-      "subject": "Establishment of Farmer Producer Organizations – State Subsidy and Registration Guidelines",
-      "preamble": "Farmer Producer Organizations (FPOs) enable farmers to benefit from collective bargaining, shared infrastructure, and reduced input costs. The Government has decided to promote FPO formation across Maharashtra with financial support for registration, capacity building, and working capital. This aligns with the Central Government's national FPO policy announced in 2020.",
-      "references": ["Companies Act 2013 Section 8", "Central Government FPO Policy 2020", "AGR/2020/CR-014/AGR-1", "NABARD FPO Promotion Guidelines"],
-      "resolution_text": "Government hereby approves the following support package for Farmer Producer Organizations: (1) One-time registration grant of ₹2 lakh per FPO towards registration, audit, and compliance expenses. (2) Working capital assistance of up to ₹15 lakh at 2% interest for the first 3 years. (3) Market linkage support: each FPO to be connected with at least one Agri Export Zone or APMC market through Agriculture Department. (4) Minimum membership: 300 farmers with at least 60% belonging to small and marginal category. (5) Target: 2,000 new FPOs to be formed by March 2025. NABARD Maharashtra shall be the implementation agency.",
-      "financial_implications": {
-        "budget_head": "2401-Crop Husbandry-800-Other Expenditure",
-        "estimated_annual_cost": "₹430 crore over 3 years",
-        "source": "State Plan Fund and Central Assistance (60:40)"
-      },
-      "distribution_list": ["Finance Department", "NABARD Maharashtra", "Agriculture Commissioner", "All Divisional Commissioners", "Cooperative Department"],
-      "signatory": {"name": "Anand Kulkarni", "designation": "Principal Secretary (Agriculture)", "department": "Agriculture Department"},
-      "keywords": ["FPO", "farmer producer organization", "cooperative", "working capital", "NABARD", "small farmers"],
-      "status": "active"
-    },
-    {
-      "id": "AGR/2024/CR-012/AGR-2",
-      "gr_number": "AGR/2024/CR-012/AGR-2",
-      "department": "Agriculture",
-      "date": "15/04/2024",
-      "subject": "Minimum Support Price Operations – State Procurement for Soybean and Cotton Kharif 2023-24",
-      "preamble": "Soybean and cotton prices in domestic markets have fallen below the Minimum Support Price (MSP) announced by the Government of India for Kharif 2023-24. Farmers across Vidarbha and Marathwada are in distress. The State Government has decided to conduct MSP procurement operations through NAFED and Maharashtra State Agricultural Marketing Board (MSAMB) to protect farmers from distress sales.",
-      "references": ["AGR/2023/CR-006/AGR-3", "GOI MSP Notification dated 05/07/2023", "Maharashtra Agricultural Produce Markets Act 1963", "FIN/2024/CR-007/FIN-2"],
-      "resolution_text": "Government hereby authorizes MSP procurement operations for Kharif 2023-24 as follows: (1) Procurement agency: NAFED (primary) and MSAMB (secondary). (2) MSP rates: Soybean ₹4,600/quintal; Cotton (medium staple) ₹6,620/quintal. (3) Procurement period: 15/04/2024 to 31/07/2024. (4) Each eligible farmer may sell a maximum of 25 quintals per season. (5) Payment within 24 hours of weighment through Direct Benefit Transfer to Aadhaar-linked bank accounts. (6) Procurement centres to be established in all taluka headquarters in notified districts. Finance Department shall release ₹800 crore as revolving fund to NAFED.",
-      "financial_implications": {
-        "budget_head": "2401-Crop Husbandry-109-Price Support",
-        "estimated_annual_cost": "₹800 crore (revolving fund)",
-        "source": "Consolidated Fund of State"
-      },
-      "distribution_list": ["Finance Department", "NAFED Maharashtra", "MSAMB", "All Divisional Commissioners (Vidarbha/Marathwada)", "Agriculture Commissioner"],
-      "signatory": {"name": "Deepak Nair", "designation": "Secretary (Agriculture)", "department": "Agriculture Department"},
-      "keywords": ["MSP", "minimum support price", "soybean", "cotton", "kharif", "NAFED", "MSAMB", "farmer distress"],
-      "status": "active"
-    },
-    {
-      "id": "PWD/2022/CR-019/PWD-1",
-      "gr_number": "PWD/2022/CR-019/PWD-1",
-      "department": "Public Works",
-      "date": "07/08/2022",
-      "subject": "Adoption of Green Road Technology for State Highway Construction and Maintenance",
-      "preamble": "Conventional road construction methods consume large quantities of natural aggregates and bitumen, contributing to environmental degradation. The Government has decided to mandate adoption of green road construction technologies including use of recycled materials, geo-synthetics, and fly ash in state highway construction and maintenance to reduce environmental impact and construction costs.",
-      "references": ["IRC:SP:98-2019 (Guidelines for Use of Waste Plastic in Bituminous Mixes)", "Ministry of Road Transport Circular dated 01/03/2022", "PWD/2019/CR-012/PWD-3", "Maharashtra Environment Policy 2020"],
-      "resolution_text": "Government hereby mandates the following for all state highway projects above ₹50 crore: (1) Minimum 10% use of recycled bituminous material in road base. (2) Use of plastic waste (as per IRC:SP:98-2019 specifications) in bituminous layers mandatory for urban areas. (3) Fly ash to be used in embankment construction wherever thermal power plants are within 100 km. (4) All tenders must include Green Compliance Report as a mandatory submission. (5) PWD's Quality Control Wing shall certify compliance before release of any running bill. Non-compliant contractors shall face penalty of 2% of contract value per violation.",
-      "financial_implications": {
-        "budget_head": "5054-Capital Outlay on Roads and Bridges",
-        "estimated_annual_cost": "Cost neutral – savings estimated at 3-5% of project cost",
-        "source": "Consolidated Fund of State"
-      },
-      "distribution_list": ["Finance Department", "PWD Chief Engineer (Highways)", "All Superintending Engineers", "National Highways Authority of India (for information)", "Environment Department"],
-      "signatory": {"name": "Meera Joshi", "designation": "Principal Secretary (Public Works)", "department": "Public Works Department"},
-      "keywords": ["green road", "recycled bitumen", "fly ash", "state highway", "sustainability", "IRC standard"],
-      "status": "active"
-    },
-    {
-      "id": "PWD/2023/CR-008/PWD-2",
-      "gr_number": "PWD/2023/CR-008/PWD-2",
-      "department": "Public Works",
-      "date": "14/04/2023",
-      "subject": "Emergency Repair of Bridges – Post-Monsoon Inspection Protocol and Financial Delegation",
-      "preamble": "Several bridges on state highways were damaged during the 2022 monsoon season. The existing procedure for bridge repair requires multiple levels of approval, causing dangerous delays in attending to structurally deficient bridges. Government has decided to prescribe a new emergency protocol with faster financial delegation for post-monsoon bridge repairs.",
-      "references": ["PWD/2019/CR-015/PWD-1", "Indian Roads Congress Standard IRC:SP:13", "FIN/2023/CR-018/FIN-3", "PWD Manual Chapter 12"],
-      "resolution_text": "Government hereby prescribes the following Post-Monsoon Bridge Emergency Protocol: (1) All PWD bridges to undergo mandatory structural inspection within 30 days after monsoon season (by 15 October). (2) Bridges rated 'Structurally Deficient' or 'Functionally Obsolete' by inspection team to be addressed within 60 days. (3) Superintending Engineers are delegated power to sanction emergency repairs up to ₹50 lakh per bridge without prior approval. (4) Executive Engineers may close bridges to traffic immediately if imminent risk is assessed and report within 24 hours. (5) Annual bridge inspection reports to be submitted to Chief Engineer by 31 October each year.",
-      "financial_implications": {
-        "budget_head": "3054-Roads and Bridges Maintenance",
-        "estimated_annual_cost": "₹120 crore (estimated monsoon repairs)",
-        "source": "Consolidated Fund of State"
-      },
-      "distribution_list": ["Finance Department", "PWD Chief Engineer", "All Superintending Engineers (Roads)", "Revenue Department", "Disaster Management Department"],
-      "signatory": {"name": "Meera Joshi", "designation": "Principal Secretary (Public Works)", "department": "Public Works Department"},
-      "keywords": ["bridge inspection", "monsoon", "emergency repair", "structurally deficient", "PWD", "IRC standard"],
-      "status": "active"
-    },
-    {
-      "id": "PWD/2024/CR-021/PWD-3",
-      "gr_number": "PWD/2024/CR-021/PWD-3",
-      "department": "Public Works",
-      "date": "30/05/2024",
-      "subject": "Rationalization of Land Acquisition Procedures for State Highway Widening Projects",
-      "preamble": "State Highway widening projects have been stalled due to land acquisition disputes and overlapping jurisdictions between PWD and Revenue Department. Several projects cleared under the Maharashtra State Road Development Corporation are pending due to lack of a unified land acquisition coordination mechanism. This resolution establishes a joint committee to streamline the process.",
-      "references": ["REV/2022/CR-014/REV-2", "Right to Fair Compensation and Transparency in Land Acquisition Act 2013", "PWD/2022/CR-019/PWD-1", "Maharashtra State Road Development Corporation Act 2002"],
-      "resolution_text": "Government hereby constitutes a Joint Land Acquisition Coordination Committee (JLACC) with the following composition and mandate: (1) Composition: Principal Secretary (PWD) – Chair; Principal Secretary (Revenue) – Co-Chair; representatives of Finance, Urban Development, and Environment Departments. (2) JLACC shall meet monthly to review all pending land acquisition cases for state highway projects. (3) PWD shall submit the complete list of required land parcels with survey numbers within 60 days. (4) Revenue Department shall complete SIA and notification under RFCTLARR Act within 90 days of receipt. (5) Compensation disputes to be resolved by JLACC within 30 days of being referred. This supersedes ad-hoc coordination arrangements.",
-      "financial_implications": null,
-      "distribution_list": ["Revenue Department", "Finance Department", "MSRDC", "All Divisional Commissioners", "PWD Chief Engineer"],
-      "signatory": {"name": "Suresh Wagh", "designation": "Secretary (Public Works)", "department": "Public Works Department"},
-      "keywords": ["land acquisition", "state highway", "PWD", "revenue department", "joint committee", "widening"],
-      "status": "active"
-    },
-    {
-      "id": "HLT/2022/CR-007/HLT-1",
-      "gr_number": "HLT/2022/CR-007/HLT-1",
-      "department": "Health",
-      "date": "20/04/2022",
-      "subject": "Strengthening Primary Health Centres – Infrastructure Upgrade and Staff Rationalization",
-      "preamble": "A health department review in 2021 revealed that 40% of Primary Health Centres in Maharashtra lack adequate infrastructure, essential medicines, and specialist staff. In line with the National Health Mission guidelines and the 15th Finance Commission recommendations, Government has decided to upgrade 1,000 PHCs under a phased programme over 3 years.",
-      "references": ["National Health Mission Framework 2021-26", "15th Finance Commission Sector Grant for Health", "HLT/2019/CR-012/HLT-2", "Maharashtra Public Health Act 1949"],
-      "resolution_text": "Government hereby approves the Strengthened PHC Programme with the following components: (1) Infrastructure: renovation of buildings, 24x7 electricity, clean water, and waste disposal at all 1,000 PHCs in Phase-I. (2) Human Resources: each PHC to have minimum 1 Medical Officer, 1 Staff Nurse, 1 ANM, 1 pharmacist. Vacant posts to be filled by 31/12/2022. (3) Medicines: each PHC to maintain 3-month buffer stock of essential medicines as per National List of Essential Medicines. (4) IT: all PHCs to be connected to Health Management Information System (HMIS) by March 2023. (5) Budget: ₹150 lakh per PHC for infrastructure upgrades. The Director of Health Services shall be nodal officer.",
-      "financial_implications": {
-        "budget_head": "2210-Medical and Public Health-05-Rural Health Services",
-        "estimated_annual_cost": "₹500 crore (Phase-I)",
-        "source": "National Health Mission (Central: State = 60:40)"
-      },
-      "distribution_list": ["Finance Department", "Director of Health Services", "All Civil Surgeons", "National Health Mission Maharashtra", "PWD (for construction works)"],
-      "signatory": {"name": "Lalita Krishnamurthy", "designation": "Principal Secretary (Health)", "department": "Health and Family Welfare Department"},
-      "keywords": ["PHC", "primary health centre", "infrastructure", "NHM", "rural health", "essential medicines"],
-      "status": "active"
-    },
-    {
-      "id": "HLT/2023/CR-015/HLT-2",
-      "gr_number": "HLT/2023/CR-015/HLT-2",
-      "department": "Health",
-      "date": "08/06/2023",
-      "subject": "Universal Immunization Programme – Enhanced Coverage and Cold Chain Modernization",
-      "preamble": "Maharashtra's immunization coverage has plateaued at 82% while the national target is 95% full immunization coverage. Cold chain equipment failure has been identified as a major cause of vaccine wastage and missed immunization. This resolution approves procurement of new cold chain equipment and prescribes measures to achieve 95% full immunization coverage by March 2025.",
-      "references": ["HLT/2022/CR-007/HLT-1", "Universal Immunization Programme Guidelines 2019 (GOI)", "WHO Cold Chain Guidelines", "National Health Mission Maharashtra Annual Programme Implementation Plan 2023-24"],
-      "resolution_text": "Government hereby approves: (1) Procurement of 2,500 ILR (Ice Lined Refrigerators) and 500 deep freezers for replacement of all non-functional cold chain equipment at PHC and sub-centre level by September 2023. (2) Engagement of 1,000 additional ASHA workers in districts with immunization coverage below 75% on contractual basis for 2 years. (3) Monthly immunization tracking dashboard to be published publicly on the Health Department website. (4) PHCs missing monthly immunization sessions for 2 consecutive months shall be reported to Civil Surgeon for corrective action. (5) Target: 95% DPT3 coverage in all districts by March 2025.",
-      "financial_implications": {
-        "budget_head": "2210-Medical and Public Health-05-Rural Health Services-101-Immunization",
-        "estimated_annual_cost": "₹180 crore",
-        "source": "National Health Mission"
-      },
-      "distribution_list": ["Finance Department", "Director of Health Services", "All Civil Surgeons", "NHM Maharashtra", "ASHA Programme Coordinator"],
-      "signatory": {"name": "Lalita Krishnamurthy", "designation": "Principal Secretary (Health)", "department": "Health and Family Welfare Department"},
-      "keywords": ["immunization", "UIP", "cold chain", "ILR", "ASHA", "vaccination", "PHC"],
+      "keywords": ["PMFBY", "Pradhan Mantri Fasal Bima Yojana", "crop insurance", "kharif", "premium subsidy", "AIC", "HDFC Ergo", "crop cutting experiment", "CCE", "farmer"],
       "status": "active"
     },
     {
@@ -260,94 +102,159 @@
       "gr_number": "HLT/2024/CR-004/HLT-3",
       "department": "Health",
       "date": "12/02/2024",
-      "subject": "Mahatma Jyotirao Phule Jan Arogya Yojana – Premium Enhancement and New Disease Categories",
-      "preamble": "The Mahatma Jyotirao Phule Jan Arogya Yojana (MJPJAY) provides cashless treatment to below-poverty-line families. The current annual coverage limit of ₹1.5 lakh per family has proved insufficient for high-cost treatments. Additionally, oncology procedures and organ transplants are not covered. This resolution expands coverage and revises the premium paid to empanelled hospitals.",
-      "references": ["HLT/2020/CR-018/HLT-1", "Ayushman Bharat PM-JAY Guidelines 2018", "FIN/2024/CR-007/FIN-2", "HLT/2023/CR-015/HLT-2"],
-      "resolution_text": "Government hereby approves the following enhancements to MJPJAY: (1) Annual coverage limit enhanced from ₹1.5 lakh to ₹5 lakh per family per year. (2) 121 new treatment packages added including oncology (chemotherapy, radiotherapy), kidney/liver transplants, and complex cardiac surgeries. (3) Premium rates to empanelled hospitals revised upward by 15% effective 01/04/2024. (4) 'Aarogya Mitra' helpline (1800-233-4444) to be operational 24x7 to assist beneficiaries. (5) Claims settlement period reduced from 30 days to 21 days. All BPL families identified in Socio-Economic Caste Census 2011 are automatically eligible.",
+      "subject": "Mahatma Jyotirao Phule Jan Arogya Yojana – Coverage Enhancement to ₹5 Lakh and Addition of New Treatment Packages",
+      "preamble": "The Mahatma Jyotirao Phule Jan Arogya Yojana (MJPJAY) has been providing cashless medical treatment to BPL and other eligible families since 2012. The scheme currently covers 971 procedures with an annual limit of ₹1.5 lakh per family. In convergence with Ayushman Bharat PM-JAY (Central scheme), the State Government has decided to enhance coverage to ₹5 lakh per family per year and add high-cost procedures including oncology and organ transplants to make the scheme more meaningful for seriously ill beneficiaries.",
+      "references": [
+        "HLT/2020/CR-018/HLT-1 (MJPJAY scheme guidelines)",
+        "Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (PM-JAY) Guidelines 2018 (NHA, GOI)",
+        "Maharashtra Rajya Arogya Hami Samiti (RAHS) Board Resolution dated 05/01/2024",
+        "Socio-Economic Caste Census (SECC) 2011 (beneficiary eligibility basis)",
+        "Maharashtra Public Health Act 1949 Section 5"
+      ],
+      "resolution_text": "Government hereby approves the following enhancements to the Mahatma Jyotirao Phule Jan Arogya Yojana (MJPJAY): (1) Annual coverage limit per family enhanced from ₹1.5 lakh to ₹5 lakh with effect from 01/04/2024. Coverage up to ₹1.5 lakh under MJPJAY and the balance ₹3.5 lakh under PM-JAY umbrella for eligible families. (2) 121 new treatment packages added to the existing 971 packages including oncology procedures (chemotherapy, radiotherapy, cancer surgeries), kidney transplant, liver transplant, bone marrow transplant, and complex cardiac interventions. (3) Package rates to empanelled hospitals revised upward by 15% effective 01/04/2024 to align with actual cost of treatment. (4) 'Aarogya Mitra' toll-free helpline (1800-233-4444) to operate 24x7 to assist MJPJAY beneficiaries in finding empanelled hospitals and filing grievances. (5) Claims settlement period reduced from 30 days to 21 days; delays beyond 21 days shall attract interest at 6% per annum. (6) All families in the SECC 2011 database and Orange/Yellow ration card holders are automatically eligible without separate registration. The Maharashtra Rajya Arogya Hami Samiti (RAHS) shall be the implementing authority.",
       "financial_implications": {
         "budget_head": "2210-Medical and Public Health-06-Public Health-800-MJPJAY",
         "estimated_annual_cost": "₹2,100 crore",
-        "source": "Consolidated Fund of State"
+        "source": "Consolidated Fund of State (State share); Central Government (for PM-JAY component under 60:40)"
       },
-      "distribution_list": ["Finance Department", "State Health Assurance Society", "Empanelled Hospitals (through SHA)", "District Hospitals", "NHM Maharashtra"],
+      "distribution_list": [
+        "Finance Department",
+        "Maharashtra Rajya Arogya Hami Samiti (RAHS)",
+        "All Empanelled Hospitals (through RAHS portal)",
+        "All District Hospitals and Civil Surgeons",
+        "National Health Authority (GOI) – for PM-JAY convergence",
+        "NHM Maharashtra"
+      ],
       "signatory": {"name": "Rohan Mehta", "designation": "Secretary (Health)", "department": "Health and Family Welfare Department"},
-      "keywords": ["MJPJAY", "health insurance", "BPL", "cashless treatment", "Ayushman Bharat", "oncology", "coverage"],
+      "keywords": ["MJPJAY", "Mahatma Jyotirao Phule Jan Arogya Yojana", "health insurance", "BPL", "cashless treatment", "Ayushman Bharat", "PM-JAY", "oncology", "organ transplant", "₹5 lakh", "RAHS", "SECC"],
       "status": "active"
     },
     {
-      "id": "REV/2024/CR-017/REV-2",
-      "gr_number": "REV/2024/CR-017/REV-2",
+      "id": "REV/2024/CR-003/REV-4",
+      "gr_number": "REV/2024/CR-003/REV-4",
       "department": "Revenue",
-      "date": "03/06/2024",
-      "subject": "Compensation Enhancement for Farmers Affected by Infrastructure Land Acquisition",
-      "preamble": "Farmers whose agricultural land is acquired for infrastructure projects under REV/2022/CR-014/REV-2 have raised concerns about adequacy of compensation, particularly for irrigated multi-crop land. Government has reviewed the compensation multipliers and decided to revise them upward to ensure fair compensation to affected farmers.",
-      "references": ["REV/2022/CR-014/REV-2", "Right to Fair Compensation and Transparency in Land Acquisition Act 2013 Section 26", "PWD/2024/CR-021/PWD-3", "AGR/2024/CR-012/AGR-2"],
-      "resolution_text": "Government hereby revises the land acquisition compensation multipliers as follows: (1) Irrigated multi-crop agricultural land: market value multiplier increased from 1.5x to 2x for rural areas. (2) Dry land: multiplier increased from 1.25x to 1.5x. (3) In addition to enhanced compensation, each displaced farming family shall receive a Livelihood Support Grant of ₹2 lakh (one-time, in addition to statutory solatium). (4) The Livelihood Support Grant is to be funded from the project cost and included in Project Development Objectives. (5) All pending cases of land acquisition where final award has not been declared shall benefit from revised multipliers.",
+      "date": "09/02/2024",
+      "subject": "Digital Satbara (7/12 Extract) – Mandatory Exclusive Use of MahaBhumi Portal Extracts and Discontinuation of Manual Records",
+      "preamble": "Under the Digital India Land Records Modernisation Programme (DILRMP), all Satbara (7/12 extract) records across Maharashtra have been digitized and are available on the MahaBhumi portal (mahabhumi.gov.in). The Government has been receiving reports of fraudulent handwritten Satbara documents being submitted for loans and government schemes. To eliminate fraud and modernize land administration, this resolution mandates exclusive use of digitally-signed Satbara extracts for all official purposes.",
+      "references": [
+        "Maharashtra Land Revenue Code 1966 Section 149 (Satbara maintenance)",
+        "Digital India Land Records Modernisation Programme (DILRMP) Guidelines 2021 (Ministry of Rural Development, GOI)",
+        "REV/2021/CR-019/REV-2 (MahaBhumi portal launch)",
+        "Information Technology Act 2000 Section 4 (legal recognition of electronic records)",
+        "Maharashtra Revenue Department Circular dated 14/11/2022 on digitization completion"
+      ],
+      "resolution_text": "Government hereby directs the following with effect from 01/04/2024: (1) Only digitally-signed Satbara (7/12) extracts downloaded directly from the MahaBhumi portal (mahabhumi.gov.in) or issued through Common Service Centres (CSC) with a unique QR code shall be valid for all official purposes, including court proceedings, bank and cooperative loan applications, government scheme enrollments, and land mutation. (2) All Tahasildar offices shall completely discontinue manual/handwritten issuance of Satbara extracts by 31/03/2024. Violations shall be treated as misconduct under Maharashtra Civil Services (Conduct) Rules 1979. (3) Citizens may download Satbara extracts free of charge from mahabhumi.gov.in. (4) Banks, cooperative credit societies, and financial institutions are directed not to accept handwritten or photocopied Satbara extracts. The Reserve Bank of India and NABARD are being separately advised. (5) Revenue Circle Inspectors shall verify authenticity of Satbara extracts by scanning QR codes before processing any mutation or dispute case. (6) National Informatics Centre (NIC) Maharashtra shall ensure 99.5% uptime of the MahaBhumi portal.",
       "financial_implications": {
-        "budget_head": "4059-Capital Outlay on Public Works / 5054-Roads and Bridges",
-        "estimated_annual_cost": "₹650 crore additional per year across infrastructure projects",
-        "source": "Project authorities / Consolidated Fund of State"
+        "budget_head": "Not applicable (administrative modernization measure)",
+        "estimated_annual_cost": "Not applicable",
+        "source": "N/A"
       },
-      "distribution_list": ["Finance Department", "PWD", "Water Resources Department", "All Divisional Commissioners", "All District Collectors"],
-      "signatory": {"name": "Sunita Rao", "designation": "Principal Secretary (Revenue)", "department": "Revenue Department"},
-      "keywords": ["land acquisition", "compensation", "farmers", "infrastructure", "multiplier", "irrigated land"],
+      "distribution_list": [
+        "Finance Department",
+        "All District Collectors and Tahasildars (36 districts)",
+        "National Informatics Centre (NIC) Maharashtra",
+        "All Banks and Cooperative Institutions (through SLBC Maharashtra)",
+        "Common Service Centres Maharashtra",
+        "Registrar, Co-operative Societies Maharashtra"
+      ],
+      "signatory": {"name": "Vikram Patil", "designation": "Secretary (Revenue)", "department": "Revenue Department"},
+      "keywords": ["Satbara", "7/12 extract", "digital land records", "MahaBhumi", "mahabhumi.gov.in", "DILRMP", "Tahasildar", "QR code", "land records modernisation", "fraud prevention"],
       "status": "active"
     },
     {
-      "id": "AGR/2024/CR-020/AGR-4",
-      "gr_number": "AGR/2024/CR-020/AGR-4",
+      "id": "PWD/2024/CR-034/PWD-4",
+      "gr_number": "PWD/2024/CR-034/PWD-4",
+      "department": "Public Works",
+      "date": "12/09/2024",
+      "subject": "Maharashtra Hindu Hrudaysamrat Balasaheb Thackeray Samruddhi Mahamarg – Operations and Maintenance Framework",
+      "preamble": "The Maharashtra Hindu Hrudaysamrat Balasaheb Thackeray Maharashtra Samruddhi Mahamarg is a 701 km, eight-lane access-controlled expressway connecting Nagpur and Mumbai, developed by the Maharashtra State Road Development Corporation (MSRDC). The expressway was inaugurated in phases from December 2022. A comprehensive operations and maintenance framework is required to ensure long-term asset quality, road safety, and traveller convenience on this flagship infrastructure project.",
+      "references": [
+        "Maharashtra State Road Development Corporation Act 1996",
+        "National Highways Fee (Determination of Rates and Collection) Rules 2008",
+        "IRC:SP:84-2014 Manual for Operation and Maintenance of Expressways",
+        "PWD/2022/CR-019/PWD-1 (Green road standards for highways)",
+        "Motor Vehicles Act 1988 Section 112 (speed limits on expressways)"
+      ],
+      "resolution_text": "Government hereby approves the Operations and Maintenance Framework for Samruddhi Mahamarg: (1) MSRDC shall be the sole asset owner and operations authority. An O&M contractor shall be appointed through competitive bidding for a 5-year period (extendable by 2 years), responsible for pavement maintenance, landscaping, toll plaza operations, and emergency response. (2) Pavement quality standard: International Roughness Index (IRI) to be maintained below 2.5 m/km across all 701 km at all times. Any section with IRI exceeding 3.0 m/km must be repaired within 30 days. (3) Emergency response: Breakdown assistance vehicles and ambulances to be positioned such that response time to any point on the expressway does not exceed 20 minutes. Five trauma care centres to be established at intervals of approximately 140 km. (4) Electronic Toll Collection (ETC) via FASTag shall be mandatory at all 22 toll plazas. Cash-only lanes are prohibited except for exempted categories. (5) Surveillance: Closed-circuit cameras every 2 km and Variable Message Signs (VMS) every 5 km for real-time traffic management. (6) Annual O&M budget of ₹350 crore to be allocated, funded primarily from toll revenue. (7) MSRDC shall submit quarterly asset condition reports to the Chief Engineer (Expressways), PWD.",
+      "financial_implications": {
+        "budget_head": "5054-Capital Outlay on Roads and Bridges-800-MSRDC (Samruddhi Mahamarg O&M)",
+        "estimated_annual_cost": "₹350 crore (annual operations and maintenance)",
+        "source": "Toll Revenue (primary); Consolidated Fund of State (shortfall, if any)"
+      },
+      "distribution_list": [
+        "Finance Department",
+        "MSRDC (Managing Director and Board)",
+        "PWD Chief Engineer (Expressways)",
+        "Home Department (Traffic Police coordination)",
+        "Transport Department (vehicle standards and FASTag)",
+        "Revenue Department (land along expressway)"
+      ],
+      "signatory": {"name": "Meera Joshi", "designation": "Principal Secretary (Public Works)", "department": "Public Works Department"},
+      "keywords": ["Samruddhi Mahamarg", "Nagpur Mumbai expressway", "701 km", "MSRDC", "FASTag", "toll", "IRI", "expressway maintenance", "eight-lane", "Balasaheb Thackeray"],
+      "status": "active"
+    },
+    {
+      "id": "AGR/2024/CR-012/AGR-2",
+      "gr_number": "AGR/2024/CR-012/AGR-2",
       "department": "Agriculture",
-      "date": "25/06/2024",
-      "subject": "Compensation for Farmers Affected by Land Acquisition – Agriculture Department Contribution",
-      "preamble": "The Agriculture Department is providing supplementary support to farmers whose land is acquired under infrastructure projects, including agricultural livelihood transition support. This resolution is issued in coordination with REV/2024/CR-017/REV-2 to add an agricultural rehabilitation component.",
-      "references": ["AGR/2024/CR-012/AGR-2", "REV/2024/CR-017/REV-2", "AGR/2023/CR-006/AGR-3", "FIN/2024/CR-007/FIN-2"],
-      "resolution_text": "Government hereby approves an Agricultural Rehabilitation Package for farmers displaced due to land acquisition: (1) Each displaced farming family shall receive free training in alternative livelihoods (horticulture, animal husbandry, agro-processing) through KVKs within 6 months of land acquisition award. (2) Priority enrolment in Farmer Producer Organizations under AGR/2023/CR-006/AGR-3 for displaced farmers. (3) One-time agricultural input subsidy of ₹50,000 for farmers who retain some agricultural land. (4) Agriculture Commissioner to maintain a register of all displaced farming families and monitor rehabilitation progress. NOTE: The Livelihood Support Grant of ₹2 lakh mentioned in REV/2024/CR-017/REV-2 is in addition to the benefits under this GR.",
+      "date": "15/04/2024",
+      "subject": "MSP Procurement Operations – Soybean and Cotton (Kharif 2023-24) through NAFED and MSAMB",
+      "preamble": "Market prices for soybean and cotton in Maharashtra have fallen significantly below the Minimum Support Price (MSP) declared by the Government of India for Kharif 2023-24. Farmers in Vidarbha and Marathwada regions are compelled to undertake distress sales. To protect farmers from market price volatility, the State Government has decided to activate MSP procurement operations through NAFED and the Maharashtra State Agricultural Marketing Board (MSAMB).",
+      "references": [
+        "Government of India MSP Notification for Kharif 2023-24 dated 05/07/2023 (CACP recommendation)",
+        "Maharashtra Agricultural Produce Markets (Regulation) Act 1963",
+        "AGR/2023/CR-045/AGR-5 (Namo Shetkari Mahasanman Nidhi – farmer support context)",
+        "Price Support Scheme (PSS) Operational Guidelines (NAFED/Government of India)",
+        "FIN/2024/CR-007/FIN-2 (Finance Department revolving fund procedures)"
+      ],
+      "resolution_text": "Government hereby activates MSP procurement operations under Price Support Scheme (PSS) for Kharif 2023-24: (1) Procurement agencies: National Agricultural Cooperative Marketing Federation of India (NAFED) as primary agency; Maharashtra State Agricultural Marketing Board (MSAMB) as secondary agency in districts where NAFED capacity is insufficient. (2) MSP rates as notified by Government of India: Soybean – ₹4,600 per quintal; Cotton (Medium Staple) – ₹6,620 per quintal; Cotton (Long Staple) – ₹7,020 per quintal. (3) Procurement period: 15/04/2024 to 31/07/2024. (4) Eligibility: Each registered farmer may sell a maximum of 25 quintals per season at MSP procurement centres. (5) Payment: Within 24 hours of weighment and grading, payment to be credited through Direct Benefit Transfer to the Aadhaar-linked bank account of the registered farmer. (6) Procurement centres to be established at all taluka headquarters in Amravati, Akola, Yavatmal, Buldhana, Washim, Latur, Nanded, Osmanabad, and Hingoli districts. (7) Finance Department to release ₹800 crore as a revolving fund to NAFED Maharashtra. Reimbursement from Government of India under PSS to be pursued by Agriculture Department.",
       "financial_implications": {
-        "budget_head": "2401-Crop Husbandry-800-Other Expenditure",
-        "estimated_annual_cost": "₹120 crore",
-        "source": "State Plan Fund"
+        "budget_head": "2401-Crop Husbandry-109-Price Support Scheme",
+        "estimated_annual_cost": "₹800 crore (revolving fund; recoverable from GOI under PSS)",
+        "source": "Consolidated Fund of State (revolving, reimbursed by GOI)"
       },
-      "distribution_list": ["Revenue Department", "Finance Department", "KVKs (through Agriculture Commissioner)", "NABARD", "All Divisional Commissioners"],
+      "distribution_list": [
+        "Finance Department",
+        "NAFED Maharashtra (State Coordinator)",
+        "MSAMB (Managing Director)",
+        "All District Collectors of notified districts",
+        "Agriculture Commissioner Maharashtra",
+        "State Level Bankers Committee (DBT coordination)"
+      ],
       "signatory": {"name": "Deepak Nair", "designation": "Secretary (Agriculture)", "department": "Agriculture Department"},
-      "keywords": ["land acquisition", "farmer rehabilitation", "displaced farmers", "livelihood", "KVK", "agricultural support"],
+      "keywords": ["MSP", "minimum support price", "soybean", "cotton", "kharif 2023-24", "NAFED", "MSAMB", "Price Support Scheme", "PSS", "farmer distress", "Vidarbha", "Marathwada", "DBT"],
       "status": "active"
     },
     {
-      "id": "HLT/2024/CR-019/HLT-4",
-      "gr_number": "HLT/2024/CR-019/HLT-4",
-      "department": "Health",
-      "date": "10/07/2024",
-      "subject": "Construction of New District Hospitals in Aspirational Districts – Infrastructure and Equipment",
-      "preamble": "Five aspirational districts in Maharashtra (Nandurbar, Osmanabad, Washim, Gadchiroli, Raigad) lack adequate district-level hospital infrastructure. Patients from these districts travel to Pune or Nagpur for tertiary care, incurring high costs and health risks. Government has decided to construct new district hospitals in these five districts with 200-bed capacity each, with funding from the 15th Finance Commission health sector grant.",
-      "references": ["HLT/2022/CR-007/HLT-1", "15th Finance Commission Sector Grant 2021-26", "PWD/2022/CR-019/PWD-1", "FIN/2024/CR-007/FIN-2", "REV/2022/CR-014/REV-2"],
-      "resolution_text": "Government hereby sanctions construction of 200-bed district hospitals in Nandurbar, Osmanabad, Washim, Gadchiroli, and Raigad districts with the following provisions: (1) Total project cost: ₹85 crore per hospital (₹425 crore aggregate). (2) PWD shall be the executing agency for construction. Land to be identified and acquired by respective District Collectors within 60 days under RFCTLARR Act. (3) Medical equipment worth ₹25 crore per hospital to be procured through GeM portal. (4) Hospitals to be commissioned within 30 months from date of land handover to PWD. (5) 300 posts (doctors, nurses, paramedics) to be created per hospital and filled before commissioning. Director of Health Services shall be project coordinator.",
+      "id": "AGR/2023/CR-006/AGR-3",
+      "gr_number": "AGR/2023/CR-006/AGR-3",
+      "department": "Agriculture",
+      "date": "28/03/2023",
+      "subject": "Formation and Support of Farmer Producer Organizations in Maharashtra – Registration Subsidy, Working Capital, and Market Linkage",
+      "preamble": "The Government of India announced a national policy to form 10,000 Farmer Producer Organizations (FPOs) by 2024, with Maharashtra's target set at 1,400 FPOs. FPOs enable small and marginal farmers to aggregate production, reduce input costs, and access markets collectively. The State Government has decided to complement the Central Government's support with additional State incentives to accelerate FPO formation and strengthening in Maharashtra.",
+      "references": [
+        "Government of India FPO Formation and Promotion Policy 2020 (Ministry of Agriculture)",
+        "Companies Act 2013 Section 8 (registration of FPOs as Producer Companies)",
+        "NABARD FPO Promotion Guidelines (Circular No. NB/DoR/1623/2020)",
+        "AGR/2020/CR-014/AGR-1 (Earlier State FPO policy)",
+        "Maharashtra Co-operative Societies Act 1960 (for cooperative-form FPOs)"
+      ],
+      "resolution_text": "Government hereby approves the Maharashtra FPO Support Programme with the following components: (1) Registration support: One-time grant of ₹2 lakh per FPO for registration fees, first-year audit costs, legal expenses, and office establishment. (2) Working capital: Interest subvention of 5% on working capital loans up to ₹15 lakh from Cooperative Banks and Scheduled Commercial Banks for the first 3 years of FPO operation. Effective interest rate to farmer members: maximum 4% per annum. (3) Market linkage: Agriculture Commissioner's office shall facilitate linkage of each FPO with at least one APMC, Agri Export Zone, or Government e-Marketplace (GeM) for direct procurement within 6 months of FPO registration. (4) Minimum membership criteria: 300 farmer members per FPO; at least 60% shall be small and marginal farmers (land holding below 2 hectares). (5) State target: 2,000 new FPOs to be formed and registered by March 2025. NABARD Maharashtra shall be the implementing partner and shall provide Cluster Based Business Organisation (CBBO) support. (6) FPOs may avail equity grant up to ₹18 lakh from SFAC (Small Farmers Agri Business Consortium, GOI) subject to Central Government conditions.",
       "financial_implications": {
-        "budget_head": "4210-Capital Outlay on Medical and Public Health",
-        "estimated_annual_cost": "₹425 crore (capital) + ₹150 crore per year (recurring)",
-        "source": "15th Finance Commission Grant + Consolidated Fund"
+        "budget_head": "2401-Crop Husbandry-800-Other Expenditure-FPO Promotion",
+        "estimated_annual_cost": "₹430 crore over 3 years (registration grants + interest subvention)",
+        "source": "State Plan Fund and Central Government (60:40 under Atma Nirbhar Bharat scheme)"
       },
-      "distribution_list": ["Finance Department", "PWD", "Revenue Department", "Director of Health Services", "Collectors of 5 Districts", "NHM Maharashtra"],
-      "signatory": {"name": "Lalita Krishnamurthy", "designation": "Principal Secretary (Health)", "department": "Health and Family Welfare Department"},
-      "keywords": ["district hospital", "aspirational districts", "construction", "200-bed", "PWD", "land acquisition", "Nandurbar", "Gadchiroli"],
-      "status": "active"
-    },
-    {
-      "id": "FIN/2024/CR-025/FIN-4",
-      "gr_number": "FIN/2024/CR-025/FIN-4",
-      "department": "Finance",
-      "date": "05/08/2024",
-      "subject": "State Government Employee Housing Loan Subsidy Scheme – Revised Interest Rates",
-      "preamble": "State Government employees availing housing loans from banks face high interest burdens. The existing interest subsidy scheme under FIN/2018/CR-045/FIN-2 provides subsidy at 3% on housing loans. Given the rise in repo rates and home loan interest rates, the Government has decided to enhance the interest subsidy to 5% to keep EMIs manageable for employees.",
-      "references": ["FIN/2018/CR-045/FIN-2", "FIN/2023/CR-001/FIN-1", "Maharashtra Civil Services (House Building Advance) Rules 2006"],
-      "resolution_text": "Government hereby revises the Housing Loan Interest Subsidy for State Government Employees as follows: (1) Interest subsidy enhanced from 3% to 5% per annum on housing loans up to ₹40 lakh. (2) For loans above ₹40 lakh and up to ₹75 lakh, subsidy rate is 3%. (3) Loans above ₹75 lakh are not eligible for subsidy. (4) Subsidy shall be credited annually to the employee's loan account through the Finance Controller. (5) Employees who availed loans before this GR and had subsidy at 3% shall automatically get the enhanced rate from 01/04/2024. (6) Subsidy is available for a maximum of 20 years or loan tenure, whichever is less.",
-      "financial_implications": {
-        "budget_head": "2070-Other Administrative Services-800-Housing Loan Subsidy",
-        "estimated_annual_cost": "₹85 crore",
-        "source": "Consolidated Fund of State"
-      },
-      "distribution_list": ["All Departments", "Finance Controller", "Accountant General Maharashtra", "State Bank of India (Nodal Bank)", "All District Treasury Offices"],
-      "signatory": {"name": "Rajesh Kumar Sharma", "designation": "Principal Secretary (Finance)", "department": "Finance Department"},
-      "keywords": ["housing loan", "interest subsidy", "state employees", "home loan", "EMI"],
+      "distribution_list": [
+        "Finance Department",
+        "NABARD Maharashtra (State Office)",
+        "Agriculture Commissioner Maharashtra",
+        "Small Farmers Agri Business Consortium (SFAC)",
+        "All Divisional Commissioners",
+        "Registrar, Co-operative Societies Maharashtra"
+      ],
+      "signatory": {"name": "Anand Kulkarni", "designation": "Principal Secretary (Agriculture)", "department": "Agriculture Department"},
+      "keywords": ["FPO", "Farmer Producer Organization", "producer company", "NABARD", "working capital", "market linkage", "small farmers", "marginal farmers", "SFAC", "CBBO", "APMC"],
       "status": "active"
     }
   ]

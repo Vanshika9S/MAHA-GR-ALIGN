@@ -6,6 +6,8 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from services.claude_client import complete
 from services.template_validator import validate_draft
+from services.web_gr_fetcher import fetch_relevant_grs
+from config import USE_WEB_GR_CONTEXT
 from db import get_db
 
 router = APIRouter(prefix="/api", tags=["draft"])
@@ -32,7 +34,7 @@ You produce GRs that strictly follow the Maharashtra Manual of Office Procedure 
 You always respond with a valid JSON object matching the schema provided. No markdown, no prose — only JSON."""
 
 
-def build_prompt(req: DraftRequest) -> str:
+def build_prompt(req: DraftRequest, web_context: str = "") -> str:
     today = date.today().strftime("%d/%m/%Y")
     key_points_text = "\n".join(f"- {p}" for p in req.key_points)
     refs_text = "\n".join(f"- {r}" for r in req.references) if req.references else "None provided"
@@ -48,7 +50,7 @@ Key Points to include:
 References provided by user:
 {refs_text}
 Today's Date: {today}
-
+{web_context}
 OUTPUT — return ONLY this JSON structure, no other text:
 {{
   "header": {{
@@ -59,7 +61,7 @@ OUTPUT — return ONLY this JSON structure, no other text:
   }},
   "preamble": "A detailed 80-120 word background paragraph explaining the context and need for this resolution.",
   "references": [
-    "List each cited GR number, Act, Section, or circular as a separate string"
+    "MANDATORY — include at least 3 real references: relevant Maharashtra Acts, previous GR numbers, Central Government schemes, or Maharashtra Rules that legally authorize this resolution. Never leave this empty."
   ],
   "resolution_text": "The operative text of the resolution in numbered clauses (1), (2), (3) etc. Must be detailed, at least 150 words, and directly address all key points provided.",
   "financial_implications": {{
@@ -84,7 +86,33 @@ async def create_draft(req: DraftRequest):
         if req.department not in DEPARTMENTS:
             raise HTTPException(400, f"Department must be one of: {', '.join(DEPARTMENTS)}")
 
-        raw = complete(SYSTEM_PROMPT, build_prompt(req))
+        # Validate subject is a real GR topic before spending tokens on a full draft
+        validation_prompt = f"""You are a Maharashtra government officer. Decide if the following is a valid, meaningful subject for a Government Resolution (GR).
+
+Subject: "{req.subject}"
+Department: {req.department}
+Purpose given: "{req.purpose}"
+
+A valid GR subject must describe a real government policy action, scheme, rule revision, appointment, delegation, or administrative matter. Random words, test inputs, greetings, or nonsensical text are NOT valid.
+
+Reply with ONLY one of these two formats:
+VALID
+or
+INVALID: <one sentence explaining why>"""
+
+        check = complete("You are a strict validator. Reply only as instructed.", validation_prompt, max_tokens=60)
+        if check.strip().upper().startswith("INVALID"):
+            reason = check.strip().split(":", 1)[-1].strip() if ":" in check else "Subject is not a valid GR topic."
+            raise HTTPException(400, f"Invalid subject: {reason}")
+
+        web_context = ""
+        if USE_WEB_GR_CONTEXT:
+            try:
+                web_context = fetch_relevant_grs(req.subject, req.department)
+            except Exception:
+                pass  # non-fatal — fall back to original behaviour
+
+        raw = complete(SYSTEM_PROMPT, build_prompt(req, web_context))
 
         try:
             start = raw.find("{")

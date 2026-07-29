@@ -94,9 +94,27 @@ export default function App() {
     fetchDepartmentGlossary(dept).then(setDeptGlossary)
   }, [department])
 
+  function validateSubject(s: string): string | null {
+    const trimmed = s.trim()
+    if (!trimmed) return 'Please enter a subject.'
+    if (trimmed.length < 15) return 'Subject is too short. Please provide a meaningful GR subject (e.g. "Revision of House Rent Allowance for State Employees").'
+    const words = trimmed.split(/\s+/).filter(Boolean)
+    if (words.length < 4) return 'Subject must be at least 4 words. A GR subject should clearly describe the policy action.'
+    const uniqueChars = new Set(trimmed.toLowerCase().replace(/\s/g, '')).size
+    if (uniqueChars < 5) return 'Subject appears to be random text. Please enter a valid GR subject.'
+    const meaninglessPattern = /^[a-z\s]{1,10}$|^(.)\1+$/i
+    if (meaninglessPattern.test(trimmed.replace(/\s/g, ''))) return 'Subject does not appear meaningful. Please describe the actual purpose of this Government Resolution.'
+    return null
+  }
+
   async function handleAiAssist() {
-    if (!subject.trim()) {
-      setError('Please enter a subject before using AI Draft Assist.')
+    const subjectError = validateSubject(subject)
+    if (subjectError) {
+      setError(subjectError)
+      return
+    }
+    if (!notes.trim() && subject.split(/\s+/).length < 6) {
+      setError('Please add some notes or key points to help the AI generate a meaningful draft.')
       return
     }
     setAiLoading(true)
