@@ -55,10 +55,23 @@ def draft_to_text(draft: dict) -> str:
 async def align_draft(req: AlignRequest):
     draft_text = draft_to_text(req.draft)
 
-    references, conflicts = await asyncio.gather(
+    # References need no AI — run it on its own so a Groq outage can
+    # never take it down. Conflicts run separately and degrade to an
+    # explicit "unavailable" result instead of killing the whole request.
+    references, glossary = await asyncio.gather(
         track_references(draft_text),
-        detect_conflicts(req.draft, req.department),
+        asyncio.to_thread(check_glossary, draft_text),
     )
-    glossary = check_glossary(draft_text)
+
+    try:
+        conflicts = await detect_conflicts(req.draft, req.department)
+    except Exception as e:
+        print("=== CONFLICT DETECTION ERROR ===")
+        print(f"{type(e).__name__}: {e}")
+        conflicts = {
+            "flags": [],
+            "unavailable": True,
+            "reason": "Conflict detection is temporarily unavailable (AI service error). Reference tracking and glossary results above are unaffected.",
+        }
 
     return AlignResponse(references=references, conflicts=conflicts, glossary=glossary)
