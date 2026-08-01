@@ -1,11 +1,9 @@
-import json
 import asyncio
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from services.reference_tracker import track_references
 from services.conflict_detector import detect_conflicts
 from services.glossary_checker import check_glossary, GLOSSARY
-from db import get_db
 
 router = APIRouter(prefix="/api", tags=["align"])
 

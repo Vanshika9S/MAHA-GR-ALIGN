@@ -1,6 +1,11 @@
+import { useRef, useState } from 'react'
 import type { PrecedentSuggestion } from '../api'
+
 interface Props {
   onExportDocx: () => void
+  onUpload: (file: File) => void
+  uploadLoading: boolean
+  originalText: string
   department: string
   subject: string
   setSubject: (v: string) => void
@@ -20,12 +25,11 @@ interface Props {
   translateLoading: boolean
   showMarathi: boolean
   setShowMarathi: (v: boolean) => void
+  translatedFor: string
   precedents: PrecedentSuggestion[]
   onSuggestPrecedents: () => void
   precedentsLoading: boolean
   onAddPrecedentRef: (grNumber: string) => void
-  
-  
 }
 
 function handleSavePdf(subject: string, draftText: string) {
@@ -53,6 +57,44 @@ function handleSavePdf(subject: string, draftText: string) {
   win.document.close()
 }
 
+/** Simple line-diff: returns segments tagged added/removed/unchanged */
+function computeDiff(original: string, current: string) {
+  const aLines = original.split('\n')
+  const bLines = current.split('\n')
+  const result: Array<{ text: string; type: 'unchanged' | 'removed' | 'added' }> = []
+
+  // LCS-based diff (greedy, good enough for GR text sizes)
+  const aSet = new Set(aLines)
+  const bSet = new Set(bLines)
+  let ai = 0
+  let bi = 0
+  while (ai < aLines.length || bi < bLines.length) {
+    const a = aLines[ai]
+    const b = bLines[bi]
+    if (ai >= aLines.length) {
+      result.push({ text: b, type: 'added' })
+      bi++
+    } else if (bi >= bLines.length) {
+      result.push({ text: a, type: 'removed' })
+      ai++
+    } else if (a === b) {
+      result.push({ text: a, type: 'unchanged' })
+      ai++; bi++
+    } else if (!bSet.has(a)) {
+      result.push({ text: a, type: 'removed' })
+      ai++
+    } else if (!aSet.has(b)) {
+      result.push({ text: b, type: 'added' })
+      bi++
+    } else {
+      result.push({ text: a, type: 'removed' })
+      result.push({ text: b, type: 'added' })
+      ai++; bi++
+    }
+  }
+  return result
+}
+
 export default function DraftWorkspace({
   subject, setSubject,
   amount, setAmount,
@@ -61,15 +103,50 @@ export default function DraftWorkspace({
   onAiAssist, onAnalyze,
   aiLoading, analyzeLoading,
   analyzed, marathiText, onTranslate, translateLoading, showMarathi,
-  setShowMarathi, precedents, onSuggestPrecedents,
+  setShowMarathi, translatedFor, precedents, onSuggestPrecedents,
   precedentsLoading, onAddPrecedentRef, onExportDocx,
+  onUpload, uploadLoading, originalText,
 }: Props) {
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [showDiff, setShowDiff] = useState(false)
+  const hasDiff = Boolean(originalText && originalText !== draftText)
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (file) onUpload(file)
+    e.target.value = ''
+  }
+
+  const diff = showDiff && hasDiff ? computeDiff(originalText, draftText) : []
+
   return (
     <div className="flex flex-col h-full">
       {/* Workspace header */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-base font-semibold text-gray-200">Draft Workspace</h2>
-        <div className="flex gap-2">
+        <div className="flex gap-2 flex-wrap justify-end">
+
+          {/* Upload button — FR-13 */}
+          <input ref={fileRef} type="file" accept=".pdf,.docx,.txt" className="hidden" onChange={handleFileChange} />
+          <button
+            onClick={() => fileRef.current?.click()}
+            disabled={uploadLoading}
+            title="Upload PDF, DOCX, or TXT draft"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-600 text-sm font-medium text-gray-300 hover:bg-[#21262d] disabled:opacity-40 transition-colors"
+          >
+            {uploadLoading ? (
+              <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+              </svg>
+            ) : (
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            )}
+            Upload
+          </button>
+
           <button
             onClick={onSuggestPrecedents}
             disabled={precedentsLoading || !subject.trim()}
@@ -86,6 +163,7 @@ export default function DraftWorkspace({
               </>
             ) : '📚 Suggest Precedents'}
           </button>
+
           <button
             onClick={onAiAssist}
             disabled={aiLoading || analyzeLoading}
@@ -99,10 +177,9 @@ export default function DraftWorkspace({
                 </svg>
                 Generating…
               </>
-            ) : (
-              <>✦ AI Draft Assist</>
-            )}
+            ) : <>✦ AI Draft Assist</>}
           </button>
+
           <button
             onClick={onAnalyze}
             disabled={aiLoading || analyzeLoading || !draftText.trim()}
@@ -119,7 +196,25 @@ export default function DraftWorkspace({
             ) : 'Analyze Draft'}
           </button>
 
-          {/* PDF button — active only after analysis */}
+          {/* Diff toggle — FR-14 */}
+          {hasDiff && (
+            <button
+              onClick={() => setShowDiff(v => !v)}
+              title="Compare original vs AI suggestion side by side"
+              className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
+                showDiff
+                  ? 'border-green-600 text-green-400 bg-green-950/30'
+                  : 'border-green-700 text-green-500 hover:bg-green-950/20'
+              }`}
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8 7h8M8 12h8m-8 5h8M3 7h1m-1 5h1m-1 5h1" />
+              </svg>
+              {showDiff ? 'Hide Diff' : 'Show Diff'}
+            </button>
+          )}
+
+          {/* PDF button */}
           <button
             onClick={() => handleSavePdf(subject, draftText)}
             disabled={!analyzed}
@@ -135,6 +230,7 @@ export default function DraftWorkspace({
             </svg>
             PDF
           </button>
+
           {/* DOCX button — FR-16 */}
           <button
             onClick={onExportDocx}
@@ -151,10 +247,19 @@ export default function DraftWorkspace({
             </svg>
             DOCX
           </button>
+
+          {/* Single मराठी button — translates/retranslates if needed, else toggles panel */}
           <button
-            onClick={() => { if (!marathiText) onTranslate(); setShowMarathi(!showMarathi) }}
+            onClick={() => {
+              if (!marathiText || translatedFor !== draftText) {
+                onTranslate()
+                setShowMarathi(true)
+              } else {
+                setShowMarathi(!showMarathi)
+              }
+            }}
             disabled={translateLoading || !draftText.trim()}
-            title={showMarathi ? 'Hide Marathi version' : 'Generate/View Marathi version'}
+            title="Translate to Marathi"
             className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-blue-600 text-sm font-medium text-blue-400 hover:bg-blue-950/40 disabled:opacity-40 transition-colors"
           >
             {translateLoading ? (
@@ -165,7 +270,7 @@ export default function DraftWorkspace({
                 </svg>
                 Translating…
               </>
-            ) : (showMarathi ? 'Hide मराठी' : 'मराठी')}
+            ) : 'मराठी'}
           </button>
         </div>
       </div>
@@ -187,6 +292,7 @@ export default function DraftWorkspace({
           className="w-48 bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-400"
         />
       </div>
+
       {precedents.length > 0 && (
         <div className="mb-3 space-y-2">
           <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500">Suggested Precedents</h3>
@@ -219,26 +325,68 @@ export default function DraftWorkspace({
         className="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-gray-300 placeholder-gray-500 focus:outline-none focus:border-gray-400 resize-none mb-3"
       />
 
-      {/* Main draft textarea */}
-      <textarea
-        placeholder={`Paste or write the full GR draft here, then click Analyze Draft…`}
-        value={draftText}
-        onChange={e => setDraftText(e.target.value)}
-        className="flex-1 w-full bg-[#fafaf7] text-gray-900 border border-[#30363d] rounded-lg px-4 py-3 text-sm font-mono leading-relaxed focus:outline-none focus:border-gray-400 resize-none min-h-[400px]"
-      />
-      {showMarathi && (
-        <div className="mt-3">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">
-            Marathi Version
-          </h3>
-          <textarea
-            readOnly
-            value={translateLoading ? 'भाषांतर होत आहे…' : marathiText}
-            className="w-full bg-[#fafaf7] text-gray-900 border border-[#30363d] rounded-lg px-4 py-3 text-sm leading-relaxed resize-none min-h-[300px]"
-          />
+      {/* Side-by-side diff view — FR-14 */}
+      {showDiff && hasDiff ? (
+        <div className="flex gap-2 flex-1 min-h-[400px]">
+          <div className="flex-1 flex flex-col">
+            <div className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Original / Uploaded</div>
+            <div className="flex-1 overflow-y-auto bg-[#0d1117] border border-[#30363d] rounded-lg px-4 py-3 font-mono text-xs leading-relaxed">
+              {diff.map((seg, i) =>
+                seg.type !== 'added' ? (
+                  <div
+                    key={i}
+                    className={seg.type === 'removed' ? 'bg-red-900/30 text-red-300' : 'text-gray-400'}
+                  >
+                    {seg.text || ' '}
+                  </div>
+                ) : (
+                  <div key={i} className="text-transparent select-none">{seg.text || ' '}</div>
+                )
+              )}
+            </div>
+          </div>
+          <div className="flex-1 flex flex-col">
+            <div className="text-xs font-semibold text-green-500 uppercase tracking-widest mb-1">AI Suggestion / Current</div>
+            <div className="flex-1 overflow-y-auto bg-[#0d1117] border border-[#30363d] rounded-lg px-4 py-3 font-mono text-xs leading-relaxed">
+              {diff.map((seg, i) =>
+                seg.type !== 'removed' ? (
+                  <div
+                    key={i}
+                    className={seg.type === 'added' ? 'bg-green-900/30 text-green-300' : 'text-gray-400'}
+                  >
+                    {seg.text || ' '}
+                  </div>
+                ) : (
+                  <div key={i} className="text-transparent select-none">{seg.text || ' '}</div>
+                )
+              )}
+            </div>
+          </div>
         </div>
+      ) : (
+        <>
+          {/* Main draft textarea */}
+          <textarea
+            placeholder={`Paste or write the full GR draft here, then click Analyze Draft…`}
+            value={draftText}
+            onChange={e => setDraftText(e.target.value)}
+            className="flex-1 w-full bg-[#fafaf7] text-gray-900 border border-[#30363d] rounded-lg px-4 py-3 text-sm font-mono leading-relaxed focus:outline-none focus:border-gray-400 resize-none min-h-[400px]"
+          />
+          {showMarathi && (
+            <div className="mt-3">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-1">
+                Marathi Version
+              </h3>
+              <textarea
+                readOnly
+                value={translateLoading ? 'भाषांतर होत आहे…' : marathiText}
+                lang="mr"
+                className="font-devanagari w-full bg-[#fafaf7] text-gray-900 border border-[#30363d] rounded-lg px-4 py-3 text-sm leading-relaxed resize-none min-h-[300px]"
+              />
+            </div>
+          )}
+        </>
       )}
-
     </div>
   )
 }

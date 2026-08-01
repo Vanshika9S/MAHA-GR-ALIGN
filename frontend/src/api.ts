@@ -153,6 +153,45 @@ export async function exportDocx(draft: Record<string, unknown>, subject: string
   URL.revokeObjectURL(url)
 }
 
+export async function uploadDraft(file: File): Promise<{ text: string; filename: string }> {
+  const form = new FormData()
+  form.append('file', file)
+  const res = await fetch(`${BASE}/upload-draft`, { method: 'POST', body: form })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.detail ?? `HTTP ${res.status}`)
+  }
+  return res.json()
+}
+
+export interface AuditEntry {
+  id: number
+  department: string
+  subject: string
+  created_at: string
+  compliance_score: number
+  compliant: boolean
+  source?: 'human_edit' | 'ai_generated'
+}
+
+export async function saveHumanEdit(
+  department: string, subject: string, draft_text: string,
+  validation_score: number, validation_valid: boolean
+): Promise<void> {
+  await fetch(`${BASE}/audit/human-edit`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ department, subject, draft_text, validation_score, validation_valid }),
+  })
+}
+
+export async function fetchAudit(): Promise<AuditEntry[]> {
+  const res = await fetch(`${BASE}/audit`)
+  if (!res.ok) return []
+  const data = await res.json()
+  return data.entries ?? []
+}
+
 export async function suggestPrecedents(
   subject: string,
   purpose: string,

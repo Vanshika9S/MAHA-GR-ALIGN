@@ -33,7 +33,10 @@
       "id": "financial_implications",
       "label": "Financial Implications",
       "required": false,
-      "description": "Budget head, sanctioned amount, and source of funds (required when funds are involved)"
+      "fields": ["budget_head", "estimated_annual_cost", "source"],
+      "budget_head_pattern": "^\\d{4}-\\d{2}-\\d{3}-\\d{2}$",
+      "budget_head_example": "2054-00-101-02",
+      "description": "Budget head (format: DDDD-DD-DDD-DD), sanctioned amount, and source of funds (required when funds are involved)"
     },
     {
       "id": "distribution_list",

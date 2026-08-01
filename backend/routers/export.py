@@ -1,7 +1,7 @@
-import json
 import io
-from fastapi import APIRouter, HTTPException
-from fastapi.responses import StreamingResponse, JSONResponse
+import json
+from fastapi import APIRouter
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from docx import Document
 from docx.shared import Pt, Inches, RGBColor
@@ -128,13 +128,41 @@ async def export_docx(req: ExportRequest):
     )
 
 
+class HumanEditRequest(BaseModel):
+    department: str
+    subject: str
+    draft_text: str
+    validation_score: int = 0
+    validation_valid: bool = False
+
+
+@router.post("/audit/human-edit")
+async def save_human_edit(req: HumanEditRequest):
+    """Save a human-edited snapshot to the audit trail (FR-15)."""
+    db = await get_db()
+    try:
+        await db.execute(
+            "INSERT INTO drafts (department, subject, draft_json, validation_json) VALUES (?, ?, ?, ?)",
+            (
+                req.department,
+                req.subject,
+                json.dumps({"resolution_text": req.draft_text, "_source": "human_edit"}),
+                json.dumps({"score": req.validation_score, "valid": req.validation_valid}),
+            ),
+        )
+        await db.commit()
+    finally:
+        await db.close()
+    return {"saved": True}
+
+
 @router.get("/audit")
 async def get_audit_trail(limit: int = 20):
     """Return the last N drafts as an audit trail (FR-15)."""
     db = await get_db()
     try:
         cursor = await db.execute(
-            "SELECT id, department, subject, created_at, validation_json FROM drafts ORDER BY id DESC LIMIT ?",
+            "SELECT id, department, subject, created_at, draft_json, validation_json FROM drafts ORDER BY id DESC LIMIT ?",
             (limit,),
         )
         rows = await cursor.fetchall()
@@ -145,9 +173,15 @@ async def get_audit_trail(limit: int = 20):
     for row in rows:
         val = {}
         try:
-            val = json.loads(row[4]) if row[4] else {}
+            val = json.loads(row[5]) if row[5] else {}
         except Exception:
             pass
+        draft_data = {}
+        try:
+            draft_data = json.loads(row[4]) if row[4] else {}
+        except Exception:
+            pass
+        source = "human_edit" if draft_data.get("_source") == "human_edit" else "ai_generated"
         entries.append({
             "id": row[0],
             "department": row[1],
@@ -155,5 +189,6 @@ async def get_audit_trail(limit: int = 20):
             "created_at": row[3],
             "compliance_score": val.get("score", 0),
             "compliant": val.get("valid", False),
+            "source": source,
         })
     return {"entries": entries, "total": len(entries)}

@@ -1,5 +1,4 @@
 import re
-import json
 import aiosqlite
 from db import DB_PATH
 

@@ -3,10 +3,10 @@ import { useState, useEffect } from 'react'
 import DraftWorkspace from './components/DraftWorkspace'
 import RightPanel from './components/RightPanel'
 import HomePage from './components/HomePage'
-import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft, translateDraft, suggestPrecedents, exportDocx } from './api'
+import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft, translateDraft, suggestPrecedents, exportDocx, uploadDraft, saveHumanEdit } from './api'
 import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm, PrecedentSuggestion } from './api'
 
-type Tab = 'template' | 'references' | 'conflicts' | 'glossary'
+type Tab = 'template' | 'references' | 'conflicts' | 'glossary' | 'audit'
 
 const DEPARTMENTS = ['Finance', 'Revenue', 'Agriculture', 'Public Works', 'Health']
 
@@ -87,9 +87,12 @@ export default function App() {
   const [marathiText, setMarathiText] = useState('')
   const [translateLoading, setTranslateLoading] = useState(false)
   const [showMarathi, setShowMarathi] = useState(false)
+  const [translatedFor, setTranslatedFor] = useState('')  // tracks which draftText was translated
 
   const [precedents, setPrecedents] = useState<PrecedentSuggestion[]>([])
   const [precedentsLoading, setPrecedentsLoading] = useState(false)
+  const [originalText, setOriginalText] = useState('')
+  const [uploadLoading, setUploadLoading] = useState(false)
 
   useEffect(() => {
     const dept = department.replace(' Department', '')
@@ -132,6 +135,7 @@ export default function App() {
         key_points: [...keyPoints, ...amountNote].length > 0 ? [...keyPoints, ...amountNote] : [subject],
         references: [],
       })
+      setOriginalText(draftText)   // save pre-AI text for FR-14 diff
       setLastDraftRaw(res)
       setDraftText(draftToText(res.draft))
       setTemplateData(res.validation)
@@ -150,6 +154,7 @@ export default function App() {
       const dept = department.replace(' Department', '')
       const marathi = await translateDraft(draftText, dept)
       setMarathiText(marathi)
+      setTranslatedFor(draftText)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Translation failed')
     } finally {
@@ -176,6 +181,20 @@ export default function App() {
     setNotes(prev => prev + (prev ? '\n' : '') + `Reference: ${grNumber}`)
   }
 
+  async function handleUpload(file: File) {
+    setUploadLoading(true)
+    setError(null)
+    try {
+      const { text } = await uploadDraft(file)
+      setOriginalText(text)
+      setDraftText(text)
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Upload failed')
+    } finally {
+      setUploadLoading(false)
+    }
+  }
+
   async function handleExportDocx() {
     if (!lastDraftRaw?.draft) return
     try {
@@ -197,10 +216,13 @@ export default function App() {
         validateFreeTextDraft(draftText),
       ])
       setAlignData(alignRes)
-      // Always re-check structure against the CURRENT text in the box —
-      // whether it was typed manually or is AI output the officer edited —
-      // rather than trusting a stale validation from generation time.
       setTemplateData(templateRes)
+
+      // FR-15: if user manually edited the draft (differs from AI output), log it
+      const aiText = lastDraftRaw ? draftToText(lastDraftRaw.draft) : ''
+      if (draftText.trim() !== aiText.trim()) {
+        saveHumanEdit(department, subject || 'Untitled', draftText, templateRes.score, templateRes.valid)
+      }
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Unknown error')
     } finally {
@@ -277,6 +299,7 @@ export default function App() {
             translateLoading={translateLoading}
             showMarathi={showMarathi}
             setShowMarathi={setShowMarathi}
+            translatedFor={translatedFor}
             department={department}
             subject={subject} setSubject={setSubject}
             amount={amount} setAmount={setAmount}
@@ -285,6 +308,9 @@ export default function App() {
             onAiAssist={handleAiAssist}
             onAnalyze={handleAnalyze}
             onExportDocx={handleExportDocx}
+            onUpload={handleUpload}
+            uploadLoading={uploadLoading}
+            originalText={originalText}
             aiLoading={aiLoading}
             analyzeLoading={analyzeLoading}
             analyzed={alignData !== null && score >= 60}

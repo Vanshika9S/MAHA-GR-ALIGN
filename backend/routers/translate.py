@@ -32,15 +32,25 @@ ENGLISH TEXT:
 Return only the Marathi translation."""
 
 
+MAX_TRANSLATE_CHARS = 3000  # ~600 words — enough for a full GR, keeps latency under ~8s
+
+
 @router.post("/translate", response_model=TranslateResponse)
 async def translate_draft(req: TranslateRequest):
     if not req.text.strip():
         raise HTTPException(400, "Text to translate is empty.")
+    text = req.text.strip()
+    truncated = len(text) > MAX_TRANSLATE_CHARS
+    if truncated:
+        text = text[:MAX_TRANSLATE_CHARS] + "\n\n[...remainder omitted for preview]"
     try:
         marathi_text = complete(
-            SYSTEM_PROMPT, build_prompt(req.text, req.department), max_tokens=4096
+            SYSTEM_PROMPT, build_prompt(text, req.department), max_tokens=2048
         )
-        return TranslateResponse(marathi_text=marathi_text.strip())
+        result = marathi_text.strip()
+        if truncated:
+            result += "\n\n[अनुवाद पूर्ण मजकुराचा आंशिक नमुना आहे]"
+        return TranslateResponse(marathi_text=result)
     except Exception as e:
         print("=== TRANSLATION ERROR ===")
         print(f"{type(e).__name__}: {e}")

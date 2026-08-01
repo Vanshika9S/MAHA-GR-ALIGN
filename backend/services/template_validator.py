@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 SCHEMA_PATH = Path(__file__).parent.parent / "data" / "mop_schema.json"
@@ -54,7 +55,7 @@ def validate_draft(draft: dict) -> dict:
                     "message": f"'{label}' has {word_count} words; minimum recommended is {min_words}.",
                 })
 
-        # Field presence check for header and signature
+        # Field presence check for structured sections
         required_fields = section.get("fields", [])
         if required_fields and isinstance(value, dict):
             for field in required_fields:
@@ -65,6 +66,22 @@ def validate_draft(draft: dict) -> dict:
                         "label": label,
                         "message": f"Field '{field}' is missing in '{label}'.",
                     })
+
+        # Budget head format check (FR-11): must match DDDD-DD-DDD-DD
+        budget_pattern = section.get("budget_head_pattern")
+        if budget_pattern and isinstance(value, dict):
+            budget_head = value.get("budget_head", "")
+            example = section.get("budget_head_example", "2054-00-101-02")
+            if budget_head and not re.match(budget_pattern, budget_head.strip()):
+                issues.append({
+                    "severity": "error",
+                    "section": sid,
+                    "label": label,
+                    "message": (
+                        f"Budget head '{budget_head}' does not match required format "
+                        f"DDDD-DD-DDD-DD (e.g. {example})."
+                    ),
+                })
 
     score = round((passed / total) * 100) if total > 0 else 0
     errors = [i for i in issues if i["severity"] == "error"]

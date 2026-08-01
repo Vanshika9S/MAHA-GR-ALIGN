@@ -1,6 +1,8 @@
-import type { AlignResponse, ValidationIssue, GlossaryTerm } from '../api'
+import { useState, useEffect } from 'react'
+import type { AlignResponse, ValidationIssue, GlossaryTerm, AuditEntry } from '../api'
+import { fetchAudit } from '../api'
 
-type Tab = 'template' | 'references' | 'conflicts' | 'glossary'
+type Tab = 'template' | 'references' | 'conflicts' | 'glossary' | 'audit'
 
 interface TemplateData {
   valid: boolean
@@ -24,6 +26,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'references', label: 'References' },
   { id: 'conflicts', label: 'Conflicts' },
   { id: 'glossary', label: 'Glossary' },
+  { id: 'audit', label: 'Audit' },
 ]
 
 const MOP_SECTIONS = [
@@ -272,18 +275,66 @@ function GlossaryTab({
           </div>
           <div className="space-y-1.5">
             {analysisFindings.map((f, i) => (
-              <TermCard
-                key={i}
-                english={f.english_term}
-                marathi={f.marathi_equivalent}
-                abbreviation={f.abbreviation}
-                domain={f.domain}
-                highlight
-              />
+              <div key={i} className="rounded-lg border border-orange-700 bg-[#161b22] p-2.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-semibold text-gray-200">{f.english_term}</span>
+                  {f.abbreviation && (
+                    <span className="text-xs bg-[#21262d] text-gray-400 px-1.5 py-0.5 rounded font-mono">{f.abbreviation}</span>
+                  )}
+                  {f.domain && <span className="text-xs text-gray-500 ml-auto">[{f.domain}]</span>}
+                </div>
+                <div className="text-sm text-blue-400 mt-1">मराठी: {f.marathi_equivalent}</div>
+                {f.suggestion && (
+                  <div className="mt-1.5 text-xs text-orange-300 bg-orange-950/30 rounded px-2 py-1">
+                    ✦ {f.suggestion}
+                  </div>
+                )}
+              </div>
             ))}
           </div>
         </div>
       )}
+    </div>
+  )
+}
+
+function AuditTab() {
+  const [entries, setEntries] = useState<AuditEntry[]>([])
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    setLoading(true)
+    fetchAudit().then(data => { setEntries(data); setLoading(false) })
+  }, [])
+
+  if (loading) return <EmptyState message="Loading audit trail…" />
+  if (entries.length === 0) return <EmptyState message="No drafts saved yet. Generate a draft to start the audit trail." />
+
+  return (
+    <div className="space-y-2">
+      <div className="text-xs text-gray-500 border border-[#30363d] rounded px-3 py-2 bg-[#161b22]">
+        Last {entries.length} draft(s) saved — FR-15 Audit Trail
+      </div>
+      {entries.map(e => (
+        <div key={e.id} className="p-3 rounded-lg border border-[#30363d] bg-[#161b22] space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-gray-500 font-mono">#{e.id}</span>
+            <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${e.compliant ? 'bg-green-900 text-green-300' : 'bg-red-900 text-red-300'}`}>
+              {e.compliant ? 'Compliant' : 'Non-compliant'}
+            </span>
+            {e.source === 'human_edit' && (
+              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-900 text-purple-300 font-semibold">Human Edit</span>
+            )}
+            <span className="text-xs text-gray-500 ml-auto">{e.created_at?.slice(0, 16).replace('T', ' ')}</span>
+          </div>
+          <div className="text-sm text-gray-200 font-medium truncate">{e.subject}</div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-gray-500">{e.department}</span>
+            <span className="text-xs text-gray-600">·</span>
+            <span className="text-xs text-gray-400">MOP score: <span className="font-semibold">{e.compliance_score}</span></span>
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
@@ -324,6 +375,7 @@ export default function RightPanel({ activeTab, setActiveTab, templateData, alig
         {activeTab === 'references' && <ReferencesTab data={alignData} loading={analyzeLoading} />}
         {activeTab === 'conflicts' && <ConflictsTab data={alignData} loading={analyzeLoading} />}
         {activeTab === 'glossary' && <GlossaryTab data={alignData} loading={analyzeLoading} deptGlossary={deptGlossary} department={department} />}
+        {activeTab === 'audit' && <AuditTab />}
       </div>
     </div>
   )
