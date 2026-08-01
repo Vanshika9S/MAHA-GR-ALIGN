@@ -45,6 +45,8 @@ export interface AlignResponse {
       department: string
       conflict_type: string
       severity: 'high' | 'medium' | 'low'
+      similarity_score?: number
+      rule_triggered?: string
       explanation: string
       recommendation: string
     }>
@@ -134,6 +136,23 @@ export async function translateDraft(text: string, department: string): Promise<
   const data = await res.json()
   return data.marathi_text as string
 }
+export async function exportDocx(draft: Record<string, unknown>, subject: string): Promise<void> {
+  const res = await fetch(`${BASE}/export/docx`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ draft, subject }),
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  const header = (draft.header as Record<string, string> | undefined)
+  a.download = `GR_${(header?.gr_number ?? 'draft').replace(/\//g, '-')}.docx`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export async function suggestPrecedents(
   subject: string,
   purpose: string,

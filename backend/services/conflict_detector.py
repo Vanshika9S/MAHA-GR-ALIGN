@@ -59,11 +59,14 @@ Respond in this exact JSON format (array, even if empty):
     "department": "DEPARTMENT",
     "conflict_type": "contradiction|overlap|duplicate_delegation|jurisdictional",
     "severity": "high|medium|low",
+    "similarity_score": 85,
     "explanation": "One clear sentence explaining the conflict.",
-    "recommendation": "One sentence on how to resolve it."
+    "recommendation": "One sentence on how to resolve it.",
+    "rule_triggered": "Name of the MOP rule or policy principle that was violated (e.g. 'Single-authority delegation rule', 'Non-duplication of financial powers')."
   }}
 ]
 
+similarity_score is an integer 0-100 representing how semantically similar/overlapping the two GRs are (100 = identical scope, 0 = no overlap).
 Return only the JSON array, no other text."""
 
     raw = complete(system, user, max_tokens=2048)

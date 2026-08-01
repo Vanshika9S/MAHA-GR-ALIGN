@@ -1,5 +1,6 @@
 import type { PrecedentSuggestion } from '../api'
 interface Props {
+  onExportDocx: () => void
   department: string
   subject: string
   setSubject: (v: string) => void
@@ -59,9 +60,9 @@ export default function DraftWorkspace({
   draftText, setDraftText,
   onAiAssist, onAnalyze,
   aiLoading, analyzeLoading,
-  analyzed,marathiText, onTranslate, translateLoading, showMarathi,
-   setShowMarathi,precedents, onSuggestPrecedents,
-    precedentsLoading, onAddPrecedentRef,
+  analyzed, marathiText, onTranslate, translateLoading, showMarathi,
+  setShowMarathi, precedents, onSuggestPrecedents,
+  precedentsLoading, onAddPrecedentRef, onExportDocx,
 }: Props) {
   return (
     <div className="flex flex-col h-full">
@@ -133,6 +134,22 @@ export default function DraftWorkspace({
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3M3 17v3a1 1 0 001 1h16a1 1 0 001-1v-3M3 7V4a1 1 0 011-1h5l2 2h7a1 1 0 011 1v3" />
             </svg>
             PDF
+          </button>
+          {/* DOCX button — FR-16 */}
+          <button
+            onClick={onExportDocx}
+            disabled={!analyzed}
+            title={analyzed ? 'Download as Word document' : 'Run Analyze Draft first'}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
+              analyzed
+                ? 'border-blue-600 text-blue-400 hover:bg-blue-950/40 cursor-pointer'
+                : 'border-[#30363d] text-gray-600 cursor-not-allowed'
+            }`}
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            DOCX
           </button>
           <button
             onClick={() => { if (!marathiText) onTranslate(); setShowMarathi(!showMarathi) }}

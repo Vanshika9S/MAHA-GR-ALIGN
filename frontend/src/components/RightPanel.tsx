@@ -166,8 +166,28 @@ function ConflictsTab({ data, loading }: { data: AlignResponse | null; loading: 
                 </span>
                 <span className="font-mono text-sm text-gray-200">{c.conflicting_gr}</span>
                 <span className="text-xs text-gray-400">({c.department})</span>
+                {c.similarity_score != null && (
+                  <span className="ml-auto text-xs font-semibold text-gray-300">
+                    {c.similarity_score}% match
+                  </span>
+                )}
               </div>
+              {c.similarity_score != null && (
+                <div className="mb-2">
+                  <div className="h-1.5 rounded-full bg-[#30363d] overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${c.severity === 'high' ? 'bg-red-500' : c.severity === 'medium' ? 'bg-yellow-500' : 'bg-blue-500'}`}
+                      style={{ width: `${c.similarity_score}%` }}
+                    />
+                  </div>
+                </div>
+              )}
               <p className="text-sm text-gray-300">{c.explanation}</p>
+              {c.rule_triggered && (
+                <p className="text-xs text-gray-500 mt-1">
+                  <span className="font-semibold text-gray-400">Rule: </span>{c.rule_triggered}
+                </p>
+              )}
               <p className="text-xs text-gray-400 mt-1">
                 <span className="font-semibold text-gray-300">Fix: </span>{c.recommendation}
               </p>

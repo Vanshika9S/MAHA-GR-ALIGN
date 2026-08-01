@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import DraftWorkspace from './components/DraftWorkspace'
 import RightPanel from './components/RightPanel'
 import HomePage from './components/HomePage'
-import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft, translateDraft, suggestPrecedents } from './api'
+import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft, translateDraft, suggestPrecedents, exportDocx } from './api'
 import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm, PrecedentSuggestion } from './api'
 
 type Tab = 'template' | 'references' | 'conflicts' | 'glossary'
@@ -176,6 +176,15 @@ export default function App() {
     setNotes(prev => prev + (prev ? '\n' : '') + `Reference: ${grNumber}`)
   }
 
+  async function handleExportDocx() {
+    if (!lastDraftRaw?.draft) return
+    try {
+      await exportDocx(lastDraftRaw.draft, subject)
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Export failed')
+    }
+  }
+
   async function handleAnalyze() {
     if (!draftText.trim()) return
     setAnalyzeLoading(true)
@@ -275,6 +284,7 @@ export default function App() {
             draftText={draftText} setDraftText={setDraftText}
             onAiAssist={handleAiAssist}
             onAnalyze={handleAnalyze}
+            onExportDocx={handleExportDocx}
             aiLoading={aiLoading}
             analyzeLoading={analyzeLoading}
             analyzed={alignData !== null && score >= 60}
