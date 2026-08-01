@@ -21,11 +21,21 @@ class PrecedentSuggestion(BaseModel):
 class PrecedentResponse(BaseModel):
     suggestions: list[PrecedentSuggestion]
     corpus_size: int = 0
+    note: str | None = None
 
 
 @router.post("/precedents", response_model=PrecedentResponse)
 async def get_precedents(req: PrecedentRequest):
     if not req.subject.strip():
         raise HTTPException(400, "Subject is required to suggest precedents.")
-    result = await suggest_precedents(req.subject, req.purpose, req.department)
-    return result
+    try:
+        result = await suggest_precedents(req.subject, req.purpose, req.department)
+        return result
+    except Exception as e:
+        print("=== PRECEDENT SUGGESTION ERROR ===")
+        print(f"{type(e).__name__}: {e}")
+        return PrecedentResponse(
+            suggestions=[],
+            corpus_size=0,
+            note="Precedent suggestions are temporarily unavailable (AI service error). This does not mean no precedents exist.",
+        )

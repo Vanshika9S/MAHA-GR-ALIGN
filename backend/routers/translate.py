@@ -42,4 +42,6 @@ async def translate_draft(req: TranslateRequest):
         )
         return TranslateResponse(marathi_text=marathi_text.strip())
     except Exception as e:
-        raise HTTPException(500, f"Translation failed: {e}")
+        print("=== TRANSLATION ERROR ===")
+        print(f"{type(e).__name__}: {e}")
+        raise HTTPException(503, "Translation is temporarily unavailable. Please try again in a moment.")
