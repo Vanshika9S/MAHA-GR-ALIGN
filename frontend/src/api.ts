@@ -1,4 +1,3 @@
-
 const BASE = '/api'
 
 export interface DraftRequest {
@@ -61,6 +60,14 @@ export interface AlignResponse {
       abbreviation?: string
       domain?: string
       suggestion: string
+    }>
+    mismatches_found: number
+    mismatches: Array<{
+      found: string
+      expected: string
+      marathi_equivalent?: string | null
+      domain?: string
+      reason: string
     }>
     note: string
   }

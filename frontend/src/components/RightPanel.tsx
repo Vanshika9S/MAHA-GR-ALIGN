@@ -229,6 +229,7 @@ function GlossaryTab({
 }) {
   const analysisFindings = data?.glossary?.findings ?? []
   const analysisTermKeys = new Set(analysisFindings.map(f => f.english_term.toLowerCase()))
+  const mismatches = data?.glossary?.mismatches ?? []
 
   return (
     <div className="space-y-4">
@@ -263,6 +264,32 @@ function GlossaryTab({
           )
         })()}
       </div>
+
+      {/* Terminology mismatches — FR-8/FR-9 — shown before confirmed terms since these need action */}
+      {!loading && mismatches.length > 0 && (
+        <div>
+          <div className="text-xs font-semibold text-red-400 uppercase tracking-widest mb-2">
+            Non-Standard Terminology ({mismatches.length})
+          </div>
+          <div className="space-y-1.5">
+            {mismatches.map((m, i) => (
+              <div key={i} className="rounded-lg border border-red-700 bg-[#161b22] p-2.5">
+                <div className="text-sm">
+                  <span className="text-red-300 line-through">{m.found}</span>
+                  {' → '}
+                  <span className="text-green-400 font-semibold">{m.expected}</span>
+                </div>
+                {m.marathi_equivalent && (
+                  <div className="text-sm text-blue-400 mt-1">मराठी: {m.marathi_equivalent}</div>
+                )}
+                <div className="mt-1.5 text-xs text-red-300 bg-red-950/30 rounded px-2 py-1">
+                  ✦ {m.reason}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Analysis findings — shown after Analyze Draft */}
       {loading && (
