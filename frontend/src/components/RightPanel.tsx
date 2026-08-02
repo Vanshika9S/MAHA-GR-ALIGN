@@ -64,8 +64,15 @@ function TemplateTab({ data, loading }: { data: TemplateData | null; loading: bo
   if (loading) return <EmptyState message="Generating draft…" />
   if (!data) return <EmptyState message={'Click "AI Draft Assist" to generate a draft and check MOP compliance.'} />
 
-  const issueMap: Record<string, ValidationIssue> = {}
-  data.issues.forEach(i => { issueMap[i.section] = i })
+  const issueMap: Record<string, ValidationIssue[]> = {}
+  data.issues.forEach(i => {
+    if (!issueMap[i.section]) issueMap[i.section] = []
+    issueMap[i.section].push(i)
+  })
+  const severityRank = { error: 0, warning: 1, info: 2 }
+  Object.values(issueMap).forEach(list =>
+    list.sort((a, b) => severityRank[a.severity] - severityRank[b.severity])
+  )
 
   return (
     <div className="space-y-3">
@@ -83,10 +90,10 @@ function TemplateTab({ data, loading }: { data: TemplateData | null; loading: bo
 
       <div className="space-y-1.5">
         {MOP_SECTIONS.map(sec => {
-          const issue = issueMap[sec.id]
-          const isError = issue?.severity === 'error'
-          const isWarning = issue?.severity === 'warning'
-          const isOk = !issue || issue.severity === 'info'
+          const sectionIssues = (issueMap[sec.id] || []).filter(i => i.severity !== 'info')
+          const worstSeverity = sectionIssues[0]?.severity
+          const isError = worstSeverity === 'error'
+          const isWarning = worstSeverity === 'warning'
           return (
             <div key={sec.id} className="flex items-start gap-2 p-2.5 rounded-lg bg-[#161b22] border border-[#30363d]">
               <span className={`mt-0.5 text-base ${isError ? 'text-red-400' : isWarning ? 'text-yellow-400' : 'text-green-400'}`}>
@@ -94,9 +101,11 @@ function TemplateTab({ data, loading }: { data: TemplateData | null; loading: bo
               </span>
               <div className="min-w-0">
                 <div className="text-sm text-gray-200">{sec.label}</div>
-                {issue && issue.severity !== 'info' && (
-                  <div className={`text-xs mt-0.5 ${isError ? 'text-red-400' : 'text-yellow-400'}`}>{issue.message}</div>
-                )}
+                {sectionIssues.map((issue, idx) => (
+                  <div key={idx} className={`text-xs mt-0.5 ${issue.severity === 'error' ? 'text-red-400' : 'text-yellow-400'}`}>
+                    {issue.message}
+                  </div>
+                ))}
               </div>
             </div>
           )
