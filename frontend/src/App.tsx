@@ -135,9 +135,10 @@ export default function App() {
         key_points: [...keyPoints, ...amountNote].length > 0 ? [...keyPoints, ...amountNote] : [subject],
         references: [],
       })
-      setOriginalText(draftText)   // save pre-AI text for FR-14 diff
+      const generatedText = draftToText(res.draft)
+      setOriginalText(generatedText)   // FR-14: baseline is the AI's suggested draft, so later manual edits diff against it
       setLastDraftRaw(res)
-      setDraftText(draftToText(res.draft))
+      setDraftText(generatedText)
       setTemplateData(res.validation)
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Unknown error')
@@ -218,18 +219,31 @@ export default function App() {
     setAnalyzeLoading(true)
     setError(null)
     setActiveTab('references')
+    // Clear stale results immediately so a slow/failed request never leaves
+    // an old draft's data displayed as if it belonged to the current text.
+    setAlignData(null)
+    setTemplateData(null)
     try {
-      const draft = lastDraftRaw?.draft ?? { resolution_text: draftText, preamble: draftText }
+      const aiText = lastDraftRaw ? draftToText(lastDraftRaw.draft) : ''
+      const isEdited = !lastDraftRaw || draftText.trim() !== aiText.trim()
+
+      // Bug fix: previously this always used lastDraftRaw.draft whenever it
+      // existed, even after the user had since edited or replaced the text —
+      // meaning align (references/conflicts) was checked against a stale,
+      // unrelated draft while template validation checked the real one.
+      const draft = isEdited
+        ? { resolution_text: draftText, preamble: draftText }
+        : lastDraftRaw!.draft
+
       const [alignRes, templateRes] = await Promise.all([
-        alignDraft(draft, department, lastDraftRaw?.draft_id),
+        alignDraft(draft, department, isEdited ? undefined : lastDraftRaw?.draft_id),
         validateFreeTextDraft(draftText),
       ])
       setAlignData(alignRes)
       setTemplateData(templateRes)
 
       // FR-15: if user manually edited the draft (differs from AI output), log it
-      const aiText = lastDraftRaw ? draftToText(lastDraftRaw.draft) : ''
-      if (draftText.trim() !== aiText.trim()) {
+      if (isEdited) {
         saveHumanEdit(department, subject || 'Untitled', draftText, templateRes.score, templateRes.valid)
       }
     } catch (e: unknown) {

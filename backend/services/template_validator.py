@@ -83,8 +83,18 @@ def validate_draft(draft: dict) -> dict:
                     ),
                 })
 
-    score = round((passed / total) * 100) if total > 0 else 0
+    structure_score = round((passed / total) * 100) if total > 0 else 0
     errors = [i for i in issues if i["severity"] == "error"]
+    warnings = [i for i in issues if i["severity"] == "warning"]
+
+    # FR-10 fix: score must reflect issue severity, not just section presence —
+    # otherwise a draft can score 100 while still failing validation (e.g. a
+    # malformed budget head inside an otherwise-present section), which is a
+    # direct contradiction between score and the valid flag below.
+    error_penalty = min(len(errors) * 20, 70)
+    warning_penalty = min(len(warnings) * 5, 20)
+    score = max(0, structure_score - error_penalty - warning_penalty)
+
     return {
         "valid": len(errors) == 0,
         "score": score,

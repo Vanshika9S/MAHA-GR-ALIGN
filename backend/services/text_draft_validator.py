@@ -13,7 +13,7 @@ SECTION_KEYWORDS = {
     "header": ["government of maharashtra", "gr no", "शासन निर्णय क्र", "subject:"],
     "preamble": ["preamble", "प्रस्तावना", "whereas", "considering", "background"],
     "references": ["references", "संदर्भ", "vide", "read:"],
-    "resolution_text": ["शासन निर्णय", "government is pleased to", "it is hereby resolved", "resolution"],
+    "resolution_text": ["शासन निर्णय", "pleased to resolve", "pleased to sanction", "hereby resolved", "government resolution", "resolution text"],
     "financial_implications": ["budget head", "financial implications", "sanctioned", "rs.", "अर्थसंकल्प"],
     "distribution_list": ["distribution list", "प्रत माहितीसाठी", "copy to", "copy forwarded"],
     "signature_block": ["under secretary", "principal secretary", "उप सचिव", "designation"],
@@ -58,6 +58,31 @@ def validate_free_text_draft(draft_text: str) -> dict:
         passed += 1
         positions[sid] = first_idx
 
+        # FR-12 fix: for the financial section, don't just check the "budget
+        # head" keyword exists — extract the actual value after "Budget
+        # Head:" and validate its format. Anchored on a colon/dash right
+        # after the label so we don't false-match prose that merely mentions
+        # "budget head" without a colon (e.g. an error message elsewhere).
+        budget_pattern = section.get("budget_head_pattern")
+        if sid == "financial_implications" and budget_pattern:
+            label_pattern = re.compile(r"budget\s*head\s*[:\-]\s*([^\n,;]+)", re.IGNORECASE)
+            found_valid = False
+            found_any = False
+            for m in label_pattern.finditer(draft_text):
+                candidate = m.group(1).strip().rstrip(".")
+                found_any = True
+                if re.match(budget_pattern, candidate):
+                    found_valid = True
+                    break
+            if found_any and not found_valid:
+                example = section.get("budget_head_example", "2054-00-101-02")
+                issues.append({
+                    "severity": "error",
+                    "section": sid,
+                    "label": label,
+                    "message": f"Budget head value does not match required format DDDD-DD-DDD-DD (e.g. {example}).",
+                })
+
     # Order check: required sections should appear in schema order
     ordered_present = [s["id"] for s in MOP_SCHEMA["sections"] if s["id"] in positions and s.get("required")]
     for i in range(1, len(ordered_present)):
@@ -82,9 +107,15 @@ def validate_free_text_draft(draft_text: str) -> dict:
 
     total_required = sum(1 for s in MOP_SCHEMA["sections"] if s.get("required"))
     passed_required = sum(1 for s in MOP_SCHEMA["sections"] if s.get("required") and s["id"] in positions)
-    score = round((passed_required / total_required) * 100) if total_required else 0
+    structure_score = round((passed_required / total_required) * 100) if total_required else 0
+
+    errors = [i for i in issues if i["severity"] == "error"]
+    warnings = [i for i in issues if i["severity"] == "warning"]
+    error_penalty = min(len(errors) * 20, 70)
+    warning_penalty = min(len(warnings) * 5, 20)
+    score = max(0, structure_score - error_penalty - warning_penalty)
+
     if word_count < 40:
         score = min(score, 20)  # a near-empty draft can't score as "compliant" even if a couple keywords matched
 
-    errors = [i for i in issues if i["severity"] == "error"]
-    return {"valid": len(errors) == 0, "score": score, "issues": issues}    
+    return {"valid": len(errors) == 0, "score": score, "issues": issues}

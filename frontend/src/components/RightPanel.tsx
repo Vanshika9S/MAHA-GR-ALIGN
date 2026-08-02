@@ -258,7 +258,65 @@ function GlossaryTab({
 
   return (
     <div className="space-y-4">
-      {/* Department glossary — always visible */}
+      {/* Terminology mismatches — FR-8/FR-9 — moved to the very top: this is
+          actionable feedback the user needs to see first, not buried below
+          a 50-term reference list they have to scroll past. */}
+      {loading && (
+        <div className="text-xs text-gray-500 text-center py-4">Checking terminology in draft…</div>
+      )}
+      {!loading && mismatches.length > 0 && (
+        <div>
+          <div className="text-xs font-semibold text-red-400 uppercase tracking-widest mb-2">
+            Non-Standard Terminology ({mismatches.length})
+          </div>
+          <div className="space-y-1.5">
+            {mismatches.map((m, i) => (
+              <div key={i} className="rounded-lg border border-red-700 bg-[#161b22] p-2.5">
+                <div className="text-sm">
+                  <span className="text-red-300 line-through">{m.found}</span>
+                  {' → '}
+                  <span className="text-green-400 font-semibold">{m.expected}</span>
+                </div>
+                {m.marathi_equivalent && (
+                  <div className="text-sm text-blue-400 mt-1">मराठी: {m.marathi_equivalent}</div>
+                )}
+                <div className="mt-1.5 text-xs text-red-300 bg-red-950/30 rounded px-2 py-1">
+                  ✦ {m.reason}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!loading && analysisFindings.length > 0 && (
+        <div>
+          <div className="text-xs font-semibold text-orange-400 uppercase tracking-widest mb-2">
+            Found in Draft ({analysisFindings.length})
+          </div>
+          <div className="space-y-1.5">
+            {analysisFindings.map((f, i) => (
+              <div key={i} className="rounded-lg border border-orange-700 bg-[#161b22] p-2.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-semibold text-gray-200">{f.english_term}</span>
+                  {f.abbreviation && (
+                    <span className="text-xs bg-[#21262d] text-gray-400 px-1.5 py-0.5 rounded font-mono">{f.abbreviation}</span>
+                  )}
+                  {f.domain && <span className="text-xs text-gray-500 ml-auto">[{f.domain}]</span>}
+                </div>
+                <div className="text-sm text-blue-400 mt-1">मराठी: {f.marathi_equivalent}</div>
+                {f.suggestion && (
+                  <div className="mt-1.5 text-xs text-orange-300 bg-orange-950/30 rounded px-2 py-1">
+                    ✦ {f.suggestion}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Department glossary — always visible, moved below the actionable results */}
       <div>
         <div className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-2">
           {department} Department — Standard Terms ({deptGlossary.length})
@@ -289,63 +347,6 @@ function GlossaryTab({
           )
         })()}
       </div>
-
-      {/* Terminology mismatches — FR-8/FR-9 — shown before confirmed terms since these need action */}
-      {!loading && mismatches.length > 0 && (
-        <div>
-          <div className="text-xs font-semibold text-red-400 uppercase tracking-widest mb-2">
-            Non-Standard Terminology ({mismatches.length})
-          </div>
-          <div className="space-y-1.5">
-            {mismatches.map((m, i) => (
-              <div key={i} className="rounded-lg border border-red-700 bg-[#161b22] p-2.5">
-                <div className="text-sm">
-                  <span className="text-red-300 line-through">{m.found}</span>
-                  {' → '}
-                  <span className="text-green-400 font-semibold">{m.expected}</span>
-                </div>
-                {m.marathi_equivalent && (
-                  <div className="text-sm text-blue-400 mt-1">मराठी: {m.marathi_equivalent}</div>
-                )}
-                <div className="mt-1.5 text-xs text-red-300 bg-red-950/30 rounded px-2 py-1">
-                  ✦ {m.reason}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Analysis findings — shown after Analyze Draft */}
-      {loading && (
-        <div className="text-xs text-gray-500 text-center py-4">Checking terminology in draft…</div>
-      )}
-      {!loading && analysisFindings.length > 0 && (
-        <div>
-          <div className="text-xs font-semibold text-orange-400 uppercase tracking-widest mb-2">
-            Found in Draft ({analysisFindings.length})
-          </div>
-          <div className="space-y-1.5">
-            {analysisFindings.map((f, i) => (
-              <div key={i} className="rounded-lg border border-orange-700 bg-[#161b22] p-2.5">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-semibold text-gray-200">{f.english_term}</span>
-                  {f.abbreviation && (
-                    <span className="text-xs bg-[#21262d] text-gray-400 px-1.5 py-0.5 rounded font-mono">{f.abbreviation}</span>
-                  )}
-                  {f.domain && <span className="text-xs text-gray-500 ml-auto">[{f.domain}]</span>}
-                </div>
-                <div className="text-sm text-blue-400 mt-1">मराठी: {f.marathi_equivalent}</div>
-                {f.suggestion && (
-                  <div className="mt-1.5 text-xs text-orange-300 bg-orange-950/30 rounded px-2 py-1">
-                    ✦ {f.suggestion}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   )
 }
