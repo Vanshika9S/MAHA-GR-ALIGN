@@ -1,4 +1,4 @@
-const BASE = (import.meta.env.VITE_API_BASE_URL || '/api').trim().replace(/\/$/, '')
+const BASE = (import.meta.env.VITE_API_URL || '/api').trim().replace(/\/$/, '')
 
 export interface DraftRequest {
   department: string
