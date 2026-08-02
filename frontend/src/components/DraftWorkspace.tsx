@@ -99,7 +99,7 @@ export default function DraftWorkspace({
     <div className="flex flex-col h-full">
       {/* Workspace header */}
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-base font-semibold text-gray-200">Draft Workspace</h2>
+        <h2 className="text-base font-semibold text-[var(--text-primary)]">Draft Workspace</h2>
         <div className="flex gap-2 flex-wrap justify-end">
 
           {/* Upload button — FR-13 */}
@@ -108,7 +108,7 @@ export default function DraftWorkspace({
             onClick={() => fileRef.current?.click()}
             disabled={uploadLoading}
             title="Upload PDF, DOCX, or TXT draft"
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-600 text-sm font-medium text-gray-300 hover:bg-[#21262d] disabled:opacity-40 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-600 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 transition-colors"
           >
             {uploadLoading ? (
               <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
@@ -143,7 +143,7 @@ export default function DraftWorkspace({
           <button
             onClick={onAiAssist}
             disabled={aiLoading || analyzeLoading}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-600 text-sm font-medium text-gray-300 hover:bg-[#21262d] disabled:opacity-40 transition-colors"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-600 text-sm font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-40 transition-colors"
           >
             {aiLoading ? (
               <>
@@ -198,7 +198,7 @@ export default function DraftWorkspace({
             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
               analyzed
                 ? 'border-orange-600 text-orange-400 hover:bg-orange-950/40 cursor-pointer'
-                : 'border-[#30363d] text-gray-600 cursor-not-allowed'
+                : 'border-[var(--border-default)] text-gray-600 cursor-not-allowed'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -215,7 +215,7 @@ export default function DraftWorkspace({
             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${
               analyzed
                 ? 'border-blue-600 text-blue-400 hover:bg-blue-950/40 cursor-pointer'
-                : 'border-[#30363d] text-gray-600 cursor-not-allowed'
+                : 'border-[var(--border-default)] text-gray-600 cursor-not-allowed'
             }`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -258,14 +258,14 @@ export default function DraftWorkspace({
           placeholder="Subject of the GR"
           value={subject}
           onChange={e => setSubject(e.target.value)}
-          className="flex-1 bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-400"
+          className="flex-1 bg-[var(--bg-card)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-gray-500 focus:outline-none focus:border-gray-400"
         />
         <input
           type="text"
           placeholder="Amount, Rs. (optional)"
           value={amount}
           onChange={e => setAmount(e.target.value)}
-          className="w-48 bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-400"
+          className="w-48 bg-[var(--bg-card)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-primary)] placeholder-gray-500 focus:outline-none focus:border-gray-400"
         />
       </div>
 
@@ -279,7 +279,7 @@ export default function DraftWorkspace({
                   {p.gr_number} <span className="text-gray-500 font-normal">— {p.department}</span>
                 </div>
                 <div className="text-gray-400 text-xs mb-1">{p.subject}</div>
-                <div className="text-gray-300 text-xs">{p.relevance_reason}</div>
+                <div className="text-[var(--text-secondary)] text-xs">{p.relevance_reason}</div>
               </div>
               <button
                 onClick={() => onAddPrecedentRef(p.gr_number)}
@@ -298,15 +298,15 @@ export default function DraftWorkspace({
         value={notes}
         onChange={e => setNotes(e.target.value)}
         rows={2}
-        className="w-full bg-[#161b22] border border-[#30363d] rounded-lg px-3 py-2 text-sm text-gray-300 placeholder-gray-500 focus:outline-none focus:border-gray-400 resize-none mb-3"
+        className="w-full bg-[var(--bg-card)] border border-[var(--border-default)] rounded-lg px-3 py-2 text-sm text-[var(--text-secondary)] placeholder-gray-500 focus:outline-none focus:border-gray-400 resize-none mb-3"
       />
 
       {/* Side-by-side diff view — FR-14 */}
       {showDiff && hasDiff ? (
-        <div className="flex gap-2 flex-1 min-h-[400px]">
+        <div className="flex gap-2 flex-1 min-h-[320px]">
           <div className="flex-1 flex flex-col">
             <div className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-1">Original / Uploaded</div>
-            <div className="flex-1 overflow-y-auto bg-[#0d1117] border border-[#30363d] rounded-lg px-4 py-3 font-mono text-xs leading-relaxed">
+            <div className="flex-1 overflow-y-auto bg-[var(--bg-page)] border border-[var(--border-default)] rounded-lg px-4 py-3 font-mono text-xs leading-relaxed">
               {diff.map((seg, i) =>
                 seg.type !== 'added' ? (
                   <div
@@ -323,7 +323,7 @@ export default function DraftWorkspace({
           </div>
           <div className="flex-1 flex flex-col">
             <div className="text-xs font-semibold text-green-500 uppercase tracking-widest mb-1">AI Suggestion / Current</div>
-            <div className="flex-1 overflow-y-auto bg-[#0d1117] border border-[#30363d] rounded-lg px-4 py-3 font-mono text-xs leading-relaxed">
+            <div className="flex-1 overflow-y-auto bg-[var(--bg-page)] border border-[var(--border-default)] rounded-lg px-4 py-3 font-mono text-xs leading-relaxed">
               {diff.map((seg, i) =>
                 seg.type !== 'removed' ? (
                   <div
@@ -346,7 +346,7 @@ export default function DraftWorkspace({
             placeholder={`Paste or write the full GR draft here, then click Analyze Draft…`}
             value={draftText}
             onChange={e => setDraftText(e.target.value)}
-            className="flex-1 w-full bg-[#fafaf7] text-gray-900 border border-[#30363d] rounded-lg px-4 py-3 text-sm font-mono leading-relaxed focus:outline-none focus:border-gray-400 resize-none min-h-[400px]"
+            className="flex-1 w-full bg-[#fafaf7] text-gray-900 border border-[var(--border-default)] rounded-lg px-4 py-3 text-sm font-mono leading-relaxed focus:outline-none focus:border-gray-400 resize-none min-h-[320px]"
           />
           {showMarathi && (
             <div className="mt-3">
@@ -357,7 +357,7 @@ export default function DraftWorkspace({
                 readOnly
                 value={translateLoading ? 'भाषांतर होत आहे…' : marathiText}
                 lang="mr"
-                className="font-devanagari w-full bg-[#fafaf7] text-gray-900 border border-[#30363d] rounded-lg px-4 py-3 text-sm leading-relaxed resize-none min-h-[300px]"
+                className="font-devanagari w-full bg-[#fafaf7] text-gray-900 border border-[var(--border-default)] rounded-lg px-4 py-3 text-sm leading-relaxed resize-none min-h-[260px]"
               />
             </div>
           )}

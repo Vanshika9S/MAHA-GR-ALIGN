@@ -64,19 +64,12 @@ function TemplateTab({ data, loading }: { data: TemplateData | null; loading: bo
   if (loading) return <EmptyState message="Generating draft…" />
   if (!data) return <EmptyState message={'Click "AI Draft Assist" to generate a draft and check MOP compliance.'} />
 
-  const issueMap: Record<string, ValidationIssue[]> = {}
-  data.issues.forEach(i => {
-    if (!issueMap[i.section]) issueMap[i.section] = []
-    issueMap[i.section].push(i)
-  })
-  const severityRank = { error: 0, warning: 1, info: 2 }
-  Object.values(issueMap).forEach(list =>
-    list.sort((a, b) => severityRank[a.severity] - severityRank[b.severity])
-  )
+  const issueMap: Record<string, ValidationIssue> = {}
+  data.issues.forEach(i => { issueMap[i.section] = i })
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-3 p-3 rounded-lg bg-[#161b22] border border-[#30363d]">
+      <div className="flex items-center gap-3 p-3 rounded-lg bg-[var(--bg-card)] border border-[var(--border-default)]">
         <div className={`text-2xl font-bold ${data.score >= 85 ? 'text-green-400' : data.score >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
           {data.score}
         </div>
@@ -90,22 +83,20 @@ function TemplateTab({ data, loading }: { data: TemplateData | null; loading: bo
 
       <div className="space-y-1.5">
         {MOP_SECTIONS.map(sec => {
-          const sectionIssues = (issueMap[sec.id] || []).filter(i => i.severity !== 'info')
-          const worstSeverity = sectionIssues[0]?.severity
-          const isError = worstSeverity === 'error'
-          const isWarning = worstSeverity === 'warning'
+          const issue = issueMap[sec.id]
+          const isError = issue?.severity === 'error'
+          const isWarning = issue?.severity === 'warning'
+          const isOk = !issue || issue.severity === 'info'
           return (
-            <div key={sec.id} className="flex items-start gap-2 p-2.5 rounded-lg bg-[#161b22] border border-[#30363d]">
+            <div key={sec.id} className="flex items-start gap-2 p-2.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-default)]">
               <span className={`mt-0.5 text-base ${isError ? 'text-red-400' : isWarning ? 'text-yellow-400' : 'text-green-400'}`}>
                 {isError ? '✗' : isWarning ? '⚠' : '✓'}
               </span>
               <div className="min-w-0">
-                <div className="text-sm text-gray-200">{sec.label}</div>
-                {sectionIssues.map((issue, idx) => (
-                  <div key={idx} className={`text-xs mt-0.5 ${issue.severity === 'error' ? 'text-red-400' : 'text-yellow-400'}`}>
-                    {issue.message}
-                  </div>
-                ))}
+                <div className="text-sm text-[var(--text-primary)]">{sec.label}</div>
+                {issue && issue.severity !== 'info' && (
+                  <div className={`text-xs mt-0.5 ${isError ? 'text-red-400' : 'text-yellow-400'}`}>{issue.message}</div>
+                )}
               </div>
             </div>
           )
@@ -122,7 +113,7 @@ function ReferencesTab({ data, loading }: { data: AlignResponse | null; loading:
   const { references } = data
   return (
     <div className="space-y-3">
-      <div className="text-xs text-gray-400 border border-[#30363d] rounded px-3 py-2 bg-[#161b22]">
+      <div className="text-xs text-gray-400 border border-[var(--border-default)] rounded px-3 py-2 bg-[var(--bg-card)]">
         {references.total_gr_citations} GR citation(s) found · {references.unverified_grs} unverified
       </div>
 
@@ -137,7 +128,7 @@ function ReferencesTab({ data, loading }: { data: AlignResponse | null; loading:
             <div key={i} className={`p-2.5 rounded-lg border ${ref.found ? 'border-green-800 bg-green-950/30' : 'border-red-800 bg-red-950/30'}`}>
               <div className="flex items-center gap-2">
                 <span className={ref.found ? 'text-green-400' : 'text-red-400'}>{ref.found ? '✓' : '✗'}</span>
-                <span className="font-mono text-sm text-gray-200">{ref.gr_number}</span>
+                <span className="font-mono text-sm text-[var(--text-primary)]">{ref.gr_number}</span>
               </div>
               {ref.found
                 ? <p className="text-xs text-gray-400 mt-1 ml-5">{ref.department} — {ref.subject}</p>
@@ -146,20 +137,20 @@ function ReferencesTab({ data, loading }: { data: AlignResponse | null; loading:
             </div>
           ))}
           {references.act_references.map((ref, i) => (
-            <div key={i} className="p-2.5 rounded-lg border border-[#30363d] bg-[#161b22]">
-              <div className="text-sm text-gray-200">📋 {ref.act}</div>
+            <div key={i} className="p-2.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)]">
+              <div className="text-sm text-[var(--text-primary)]">📋 {ref.act}</div>
               <div className="text-xs text-gray-500 mt-0.5">{ref.note}</div>
             </div>
           ))}
           {(references.circular_references ?? []).map((ref, i) => (
-            <div key={i} className="p-2.5 rounded-lg border border-[#30363d] bg-[#161b22]">
-              <div className="text-sm text-gray-200">🗒️ {ref.circular}</div>
+            <div key={i} className="p-2.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)]">
+              <div className="text-sm text-[var(--text-primary)]">🗒️ {ref.circular}</div>
               <div className="text-xs text-gray-500 mt-0.5">{ref.note}</div>
             </div>
           ))}
           {(references.court_references ?? []).map((ref, i) => (
-            <div key={i} className="p-2.5 rounded-lg border border-[#30363d] bg-[#161b22]">
-              <div className="text-sm text-gray-200">⚖️ {ref.court_order}</div>
+            <div key={i} className="p-2.5 rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)]">
+              <div className="text-sm text-[var(--text-primary)]">⚖️ {ref.court_order}</div>
               <div className="text-xs text-gray-500 mt-0.5">{ref.note}</div>
             </div>
           ))}
@@ -176,7 +167,7 @@ function ConflictsTab({ data, loading }: { data: AlignResponse | null; loading: 
   const { conflicts } = data
   return (
     <div className="space-y-3">
-      <div className="text-xs text-gray-400 border border-[#30363d] rounded px-3 py-2 bg-[#161b22]">
+      <div className="text-xs text-gray-400 border border-[var(--border-default)] rounded px-3 py-2 bg-[var(--bg-card)]">
         {conflicts.summary}
       </div>
       {conflicts.conflicts.length === 0 ? (
@@ -186,22 +177,22 @@ function ConflictsTab({ data, loading }: { data: AlignResponse | null; loading: 
       ) : (
         <div className="space-y-2">
           {conflicts.conflicts.map((c, i) => (
-            <div key={i} className={`p-3 rounded-lg border ${CONFLICT_COLORS[c.severity] ?? 'border-[#30363d] bg-[#161b22]'}`}>
+            <div key={i} className={`p-3 rounded-lg border ${CONFLICT_COLORS[c.severity] ?? 'border-[var(--border-default)] bg-[var(--bg-card)]'}`}>
               <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                 <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${CONFLICT_BADGE[c.severity]}`}>
                   {c.severity.toUpperCase()}
                 </span>
-                <span className="font-mono text-sm text-gray-200">{c.conflicting_gr}</span>
+                <span className="font-mono text-sm text-[var(--text-primary)]">{c.conflicting_gr}</span>
                 <span className="text-xs text-gray-400">({c.department})</span>
                 {c.similarity_score != null && (
-                  <span className="ml-auto text-xs font-semibold text-gray-300">
+                  <span className="ml-auto text-xs font-semibold text-[var(--text-secondary)]">
                     {c.similarity_score}% match
                   </span>
                 )}
               </div>
               {c.similarity_score != null && (
                 <div className="mb-2">
-                  <div className="h-1.5 rounded-full bg-[#30363d] overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-[var(--border-default)] overflow-hidden">
                     <div
                       className={`h-full rounded-full ${c.severity === 'high' ? 'bg-red-500' : c.severity === 'medium' ? 'bg-yellow-500' : 'bg-blue-500'}`}
                       style={{ width: `${c.similarity_score}%` }}
@@ -209,14 +200,14 @@ function ConflictsTab({ data, loading }: { data: AlignResponse | null; loading: 
                   </div>
                 </div>
               )}
-              <p className="text-sm text-gray-300">{c.explanation}</p>
+              <p className="text-sm text-[var(--text-secondary)]">{c.explanation}</p>
               {c.rule_triggered && (
                 <p className="text-xs text-gray-500 mt-1">
                   <span className="font-semibold text-gray-400">Rule: </span>{c.rule_triggered}
                 </p>
               )}
               <p className="text-xs text-gray-400 mt-1">
-                <span className="font-semibold text-gray-300">Fix: </span>{c.recommendation}
+                <span className="font-semibold text-[var(--text-secondary)]">Fix: </span>{c.recommendation}
               </p>
               {c.source_url && (
                 <a
@@ -240,11 +231,11 @@ function TermCard({ english, marathi, abbreviation, domain, highlight }: {
   english: string; marathi: string; abbreviation?: string; domain?: string; highlight?: boolean
 }) {
   return (
-    <div className={`p-2.5 rounded-lg border bg-[#161b22] ${highlight ? 'border-orange-700' : 'border-[#30363d]'}`}>
+    <div className={`p-2.5 rounded-lg border bg-[var(--bg-card)] ${highlight ? 'border-orange-700' : 'border-[var(--border-default)]'}`}>
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-sm font-semibold text-gray-200">{english}</span>
+        <span className="text-sm font-semibold text-[var(--text-primary)]">{english}</span>
         {abbreviation && (
-          <span className="text-xs bg-[#21262d] text-gray-400 px-1.5 py-0.5 rounded font-mono">{abbreviation}</span>
+          <span className="text-xs bg-[var(--bg-hover)] text-gray-400 px-1.5 py-0.5 rounded font-mono">{abbreviation}</span>
         )}
         {domain && <span className="text-xs text-gray-500 ml-auto">[{domain}]</span>}
       </div>
@@ -267,65 +258,7 @@ function GlossaryTab({
 
   return (
     <div className="space-y-4">
-      {/* Terminology mismatches — FR-8/FR-9 — moved to the very top: this is
-          actionable feedback the user needs to see first, not buried below
-          a 50-term reference list they have to scroll past. */}
-      {loading && (
-        <div className="text-xs text-gray-500 text-center py-4">Checking terminology in draft…</div>
-      )}
-      {!loading && mismatches.length > 0 && (
-        <div>
-          <div className="text-xs font-semibold text-red-400 uppercase tracking-widest mb-2">
-            Non-Standard Terminology ({mismatches.length})
-          </div>
-          <div className="space-y-1.5">
-            {mismatches.map((m, i) => (
-              <div key={i} className="rounded-lg border border-red-700 bg-[#161b22] p-2.5">
-                <div className="text-sm">
-                  <span className="text-red-300 line-through">{m.found}</span>
-                  {' → '}
-                  <span className="text-green-400 font-semibold">{m.expected}</span>
-                </div>
-                {m.marathi_equivalent && (
-                  <div className="text-sm text-blue-400 mt-1">मराठी: {m.marathi_equivalent}</div>
-                )}
-                <div className="mt-1.5 text-xs text-red-300 bg-red-950/30 rounded px-2 py-1">
-                  ✦ {m.reason}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {!loading && analysisFindings.length > 0 && (
-        <div>
-          <div className="text-xs font-semibold text-orange-400 uppercase tracking-widest mb-2">
-            Found in Draft ({analysisFindings.length})
-          </div>
-          <div className="space-y-1.5">
-            {analysisFindings.map((f, i) => (
-              <div key={i} className="rounded-lg border border-orange-700 bg-[#161b22] p-2.5">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm font-semibold text-gray-200">{f.english_term}</span>
-                  {f.abbreviation && (
-                    <span className="text-xs bg-[#21262d] text-gray-400 px-1.5 py-0.5 rounded font-mono">{f.abbreviation}</span>
-                  )}
-                  {f.domain && <span className="text-xs text-gray-500 ml-auto">[{f.domain}]</span>}
-                </div>
-                <div className="text-sm text-blue-400 mt-1">मराठी: {f.marathi_equivalent}</div>
-                {f.suggestion && (
-                  <div className="mt-1.5 text-xs text-orange-300 bg-orange-950/30 rounded px-2 py-1">
-                    ✦ {f.suggestion}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Department glossary — always visible, moved below the actionable results */}
+      {/* Department glossary — always visible */}
       <div>
         <div className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-2">
           {department} Department — Standard Terms ({deptGlossary.length})
@@ -343,9 +276,9 @@ function GlossaryTab({
               {general.length > 0 && (
                 <>
                   <div className="flex items-center gap-2 py-1">
-                    <div className="flex-1 border-t border-[#30363d]" />
+                    <div className="flex-1 border-t border-[var(--border-default)]" />
                     <span className="text-xs text-gray-600 uppercase tracking-widest">General</span>
-                    <div className="flex-1 border-t border-[#30363d]" />
+                    <div className="flex-1 border-t border-[var(--border-default)]" />
                   </div>
                   {general.map((t, i) => (
                     <TermCard key={i} english={t.english} marathi={t.marathi} abbreviation={t.abbreviation} domain={t.domain} highlight={analysisTermKeys.has(t.english.toLowerCase())} />
@@ -356,6 +289,63 @@ function GlossaryTab({
           )
         })()}
       </div>
+
+      {/* Terminology mismatches — FR-8/FR-9 — shown before confirmed terms since these need action */}
+      {!loading && mismatches.length > 0 && (
+        <div>
+          <div className="text-xs font-semibold text-red-400 uppercase tracking-widest mb-2">
+            Non-Standard Terminology ({mismatches.length})
+          </div>
+          <div className="space-y-1.5">
+            {mismatches.map((m, i) => (
+              <div key={i} className="rounded-lg border border-red-700 bg-[var(--bg-card)] p-2.5">
+                <div className="text-sm">
+                  <span className="text-red-300 line-through">{m.found}</span>
+                  {' → '}
+                  <span className="text-green-400 font-semibold">{m.expected}</span>
+                </div>
+                {m.marathi_equivalent && (
+                  <div className="text-sm text-blue-400 mt-1">मराठी: {m.marathi_equivalent}</div>
+                )}
+                <div className="mt-1.5 text-xs text-red-300 bg-red-950/30 rounded px-2 py-1">
+                  ✦ {m.reason}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Analysis findings — shown after Analyze Draft */}
+      {loading && (
+        <div className="text-xs text-gray-500 text-center py-4">Checking terminology in draft…</div>
+      )}
+      {!loading && analysisFindings.length > 0 && (
+        <div>
+          <div className="text-xs font-semibold text-orange-400 uppercase tracking-widest mb-2">
+            Found in Draft ({analysisFindings.length})
+          </div>
+          <div className="space-y-1.5">
+            {analysisFindings.map((f, i) => (
+              <div key={i} className="rounded-lg border border-orange-700 bg-[var(--bg-card)] p-2.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-semibold text-[var(--text-primary)]">{f.english_term}</span>
+                  {f.abbreviation && (
+                    <span className="text-xs bg-[var(--bg-hover)] text-gray-400 px-1.5 py-0.5 rounded font-mono">{f.abbreviation}</span>
+                  )}
+                  {f.domain && <span className="text-xs text-gray-500 ml-auto">[{f.domain}]</span>}
+                </div>
+                <div className="text-sm text-blue-400 mt-1">मराठी: {f.marathi_equivalent}</div>
+                {f.suggestion && (
+                  <div className="mt-1.5 text-xs text-orange-300 bg-orange-950/30 rounded px-2 py-1">
+                    ✦ {f.suggestion}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -374,18 +364,18 @@ function AuditTab() {
 
   return (
     <div className="space-y-2">
-      <div className="text-xs text-gray-500 border border-[#30363d] rounded px-3 py-2 bg-[#161b22]">
+      <div className="text-xs text-gray-500 border border-[var(--border-default)] rounded px-3 py-2 bg-[var(--bg-card)]">
         Last {entries.length} audit event(s) — drafts, human edits, and AI suggestions — FR-15
       </div>
       {entries.map(e => (
         e.type === 'ai_suggestions' ? (
-          <div key={`sugg-${e.id}`} className="p-3 rounded-lg border border-[#30363d] bg-[#161b22] space-y-1">
+          <div key={`sugg-${e.id}`} className="p-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)] space-y-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-gray-500 font-mono">#{e.id}</span>
               <span className="text-xs px-2 py-0.5 rounded-full bg-blue-900 text-blue-300 font-semibold">AI Suggestions</span>
               <span className="text-xs text-gray-500 ml-auto">{e.created_at?.slice(0, 16).replace('T', ' ')}</span>
             </div>
-            <div className="text-sm text-gray-200 font-medium">
+            <div className="text-sm text-[var(--text-primary)] font-medium">
               {e.department}{e.draft_id ? ` · draft #${e.draft_id}` : ''}
             </div>
             <div className="flex items-center gap-3 text-xs text-gray-400">
@@ -397,7 +387,7 @@ function AuditTab() {
             </div>
           </div>
         ) : (
-          <div key={`draft-${e.id}`} className="p-3 rounded-lg border border-[#30363d] bg-[#161b22] space-y-1">
+          <div key={`draft-${e.id}`} className="p-3 rounded-lg border border-[var(--border-default)] bg-[var(--bg-card)] space-y-1">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-gray-500 font-mono">#{e.id}</span>
               <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${e.compliant ? 'bg-green-900 text-green-300' : 'bg-red-900 text-red-300'}`}>
@@ -408,7 +398,7 @@ function AuditTab() {
               )}
               <span className="text-xs text-gray-500 ml-auto">{e.created_at?.slice(0, 16).replace('T', ' ')}</span>
             </div>
-            <div className="text-sm text-gray-200 font-medium truncate">{e.subject}</div>
+            <div className="text-sm text-[var(--text-primary)] font-medium truncate">{e.subject}</div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-500">{e.department}</span>
               <span className="text-xs text-gray-600">·</span>
@@ -424,16 +414,16 @@ function AuditTab() {
 export default function RightPanel({ activeTab, setActiveTab, templateData, alignData, analyzeLoading, aiLoading, deptGlossary, department }: Props) {
   return (
     <div className="flex flex-col h-full">
-      {/* Tabs */}
-      <div className="flex border-b border-[#30363d] mb-4">
+      {/* Tabs — wraps to a second row instead of overflowing sideways */}
+      <div className="flex flex-wrap gap-x-1 gap-y-1 border-b border-[var(--border-default)] mb-4">
         {TABS.map(tab => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+            className={`px-2.5 py-2 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
               activeTab === tab.id
-                ? 'border-white text-white'
-                : 'border-transparent text-gray-500 hover:text-gray-300'
+                ? 'border-[var(--text-heading)] text-[var(--text-heading)]'
+                : 'border-transparent text-gray-500 hover:text-[var(--text-secondary)]'
             }`}
           >
             {tab.label}
