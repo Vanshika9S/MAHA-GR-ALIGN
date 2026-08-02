@@ -16,6 +16,7 @@ class PrecedentSuggestion(BaseModel):
     department: str
     subject: str
     relevance_reason: str
+    source_url: str | None = None
 
 
 class PrecedentResponse(BaseModel):

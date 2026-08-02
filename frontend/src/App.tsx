@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import DraftWorkspace from './components/DraftWorkspace'
 import RightPanel from './components/RightPanel'
 import HomePage from './components/HomePage'
-import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft, translateDraft, suggestPrecedents, exportDocx, uploadDraft, saveHumanEdit } from './api'
+import { generateDraft, alignDraft, fetchDepartmentGlossary, validateFreeTextDraft, translateDraft, suggestPrecedents, exportDocx, exportPdf, uploadDraft, saveHumanEdit } from './api'
 import type { DraftResponse, AlignResponse, ValidationIssue, GlossaryTerm, PrecedentSuggestion } from './api'
 
 type Tab = 'template' | 'references' | 'conflicts' | 'glossary' | 'audit'
@@ -204,6 +204,15 @@ export default function App() {
     }
   }
 
+  async function handleExportPdf() {
+    if (!lastDraftRaw?.draft) return
+    try {
+      await exportPdf(lastDraftRaw.draft, subject)
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Export failed')
+    }
+  }
+
   async function handleAnalyze() {
     if (!draftText.trim()) return
     setAnalyzeLoading(true)
@@ -308,6 +317,7 @@ export default function App() {
             onAiAssist={handleAiAssist}
             onAnalyze={handleAnalyze}
             onExportDocx={handleExportDocx}
+            onExportPdf={handleExportPdf}
             onUpload={handleUpload}
             uploadLoading={uploadLoading}
             originalText={originalText}

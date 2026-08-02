@@ -4,6 +4,12 @@ import aiosqlite
 from db import DB_PATH
 from services.claude_client import complete
 from services import vector_index
+from services.links import gr_source_url
+
+# FR-6 / Acceptance Criterion 2: a conflict is only surfaced to the user once
+# its similarity score clears this floor. Keeps low-confidence LLM guesses
+# from cluttering the panel with noise.
+CONFLICT_SIMILARITY_THRESHOLD = 30
 
 
 def _jaccard(a: str, b: str) -> int:
@@ -127,6 +133,11 @@ Return only the JSON array, no other text."""
             corpus_text_for_gr = corpus_texts.get(gr_num, corpus_texts_fallback.get(gr_num, ""))
             llm_score = _jaccard(draft_text_combined, corpus_text_for_gr)
         c["similarity_score"] = max(0, min(100, int(llm_score)))
+        # FR-6: source GR link alongside the similarity score
+        c["source_url"] = gr_source_url(c.get("conflicting_gr", ""))
+
+    # Acceptance Criterion 2: only surface conflicts above the similarity threshold
+    conflicts = [c for c in conflicts if c["similarity_score"] > CONFLICT_SIMILARITY_THRESHOLD]
 
     # Get total corpus size for display
     async with aiosqlite.connect(DB_PATH) as db:

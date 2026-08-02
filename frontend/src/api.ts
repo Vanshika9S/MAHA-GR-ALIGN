@@ -12,6 +12,7 @@ export interface PrecedentSuggestion {
   department: string
   subject: string
   relevance_reason: string
+  source_url?: string
 }
 
 export interface ValidationIssue {
@@ -35,6 +36,8 @@ export interface AlignResponse {
   references: {
     gr_references: Array<{ gr_number: string; found: boolean; subject?: string; department?: string; warning?: string }>
     act_references: Array<{ act: string; note: string }>
+    circular_references: Array<{ circular: string; note: string }>
+    court_references: Array<{ court_order: string; note: string }>
     total_gr_citations: number
     unverified_grs: number
   }
@@ -48,6 +51,7 @@ export interface AlignResponse {
       rule_triggered?: string
       explanation: string
       recommendation: string
+      source_url?: string
     }>
     corpus_size: number
     summary: string
@@ -160,6 +164,23 @@ export async function exportDocx(draft: Record<string, unknown>, subject: string
   URL.revokeObjectURL(url)
 }
 
+export async function exportPdf(draft: Record<string, unknown>, subject: string): Promise<void> {
+  const res = await fetch(`${BASE}/export/pdf`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ draft, subject }),
+  })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  const header = (draft.header as Record<string, string> | undefined)
+  a.download = `GR_${(header?.gr_number ?? 'draft').replace(/\//g, '-')}.pdf`
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
 export async function uploadDraft(file: File): Promise<{ text: string; filename: string }> {
   const form = new FormData()
   form.append('file', file)
@@ -173,12 +194,17 @@ export async function uploadDraft(file: File): Promise<{ text: string; filename:
 
 export interface AuditEntry {
   id: number
+  type?: 'draft' | 'ai_suggestions'
   department: string
-  subject: string
+  subject: string | null
   created_at: string
-  compliance_score: number
-  compliant: boolean
-  source?: 'human_edit' | 'ai_generated'
+  compliance_score?: number
+  compliant?: boolean
+  source?: 'human_edit' | 'ai_generated' | 'ai_suggestions'
+  draft_id?: number
+  unverified_references?: number
+  conflicts_flagged?: number
+  glossary_mismatches?: number
 }
 
 export async function saveHumanEdit(

@@ -1,11 +1,39 @@
 import asyncio
+import json
 from fastapi import APIRouter, Query
 from pydantic import BaseModel
 from services.reference_tracker import track_references
 from services.conflict_detector import detect_conflicts
 from services.glossary_checker import check_glossary, GLOSSARY
+from db import get_db
 
 router = APIRouter(prefix="/api", tags=["align"])
+
+
+async def _log_ai_suggestions(draft_id, department: str, references: dict, conflicts: dict, glossary: dict):
+    """FR-15: record this batch of AI suggestions in the audit trail."""
+    db = await get_db()
+    try:
+        await db.execute(
+            "INSERT INTO ai_suggestions "
+            "(draft_id, department, unverified_references, conflicts_flagged, glossary_mismatches, details_json) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                draft_id,
+                department,
+                references.get("unverified_grs", 0),
+                len(conflicts.get("conflicts", [])),
+                glossary.get("mismatches_found", 0),
+                json.dumps({
+                    "references": references,
+                    "conflicts": conflicts.get("conflicts", []),
+                    "glossary_mismatches": glossary.get("mismatches", []),
+                }),
+            ),
+        )
+        await db.commit()
+    finally:
+        await db.close()
 
 DOMAIN_MAP = {
     "Finance": ["finance", "general"],
@@ -71,5 +99,7 @@ async def align_draft(req: AlignRequest):
             "unavailable": True,
             "reason": "Conflict detection is temporarily unavailable (AI service error). Reference tracking and glossary results above are unaffected.",
         }
+
+    await _log_ai_suggestions(req.draft_id, req.department, references, conflicts, glossary)
 
     return AlignResponse(references=references, conflicts=conflicts, glossary=glossary)

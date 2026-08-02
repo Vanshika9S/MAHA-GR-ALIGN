@@ -2,6 +2,7 @@ import json
 import aiosqlite
 from db import DB_PATH
 from services.claude_client import complete
+from services.links import gr_source_url
 
 
 async def suggest_precedents(subject: str, purpose: str, department: str) -> dict:
@@ -65,5 +66,8 @@ Return only the JSON array, no other text."""
         suggestions = json.loads(raw[start:end])
     except Exception:
         suggestions = []
+
+    for s in suggestions:
+        s["source_url"] = gr_source_url(s.get("gr_number", ""))
 
     return {"suggestions": suggestions, "corpus_size": len(rows)}

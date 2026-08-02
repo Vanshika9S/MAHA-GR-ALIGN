@@ -117,8 +117,11 @@ function ReferencesTab({ data, loading }: { data: AlignResponse | null; loading:
         {references.total_gr_citations} GR citation(s) found · {references.unverified_grs} unverified
       </div>
 
-      {references.gr_references.length === 0 && references.act_references.length === 0 ? (
-        <p className="text-sm text-gray-500">No GR or Act citations found in draft text.</p>
+      {references.gr_references.length === 0 &&
+       references.act_references.length === 0 &&
+       (references.circular_references?.length ?? 0) === 0 &&
+       (references.court_references?.length ?? 0) === 0 ? (
+        <p className="text-sm text-gray-500">No GR, Act, circular, or court-order citations found in draft text.</p>
       ) : (
         <div className="space-y-2">
           {references.gr_references.map((ref, i) => (
@@ -136,6 +139,18 @@ function ReferencesTab({ data, loading }: { data: AlignResponse | null; loading:
           {references.act_references.map((ref, i) => (
             <div key={i} className="p-2.5 rounded-lg border border-[#30363d] bg-[#161b22]">
               <div className="text-sm text-gray-200">📋 {ref.act}</div>
+              <div className="text-xs text-gray-500 mt-0.5">{ref.note}</div>
+            </div>
+          ))}
+          {(references.circular_references ?? []).map((ref, i) => (
+            <div key={i} className="p-2.5 rounded-lg border border-[#30363d] bg-[#161b22]">
+              <div className="text-sm text-gray-200">🗒️ {ref.circular}</div>
+              <div className="text-xs text-gray-500 mt-0.5">{ref.note}</div>
+            </div>
+          ))}
+          {(references.court_references ?? []).map((ref, i) => (
+            <div key={i} className="p-2.5 rounded-lg border border-[#30363d] bg-[#161b22]">
+              <div className="text-sm text-gray-200">⚖️ {ref.court_order}</div>
               <div className="text-xs text-gray-500 mt-0.5">{ref.note}</div>
             </div>
           ))}
@@ -194,6 +209,16 @@ function ConflictsTab({ data, loading }: { data: AlignResponse | null; loading: 
               <p className="text-xs text-gray-400 mt-1">
                 <span className="font-semibold text-gray-300">Fix: </span>{c.recommendation}
               </p>
+              {c.source_url && (
+                <a
+                  href={c.source_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs text-blue-400 hover:underline mt-1 inline-block"
+                >
+                  View source GR ↗
+                </a>
+              )}
             </div>
           ))}
         </div>
@@ -340,27 +365,47 @@ function AuditTab() {
   return (
     <div className="space-y-2">
       <div className="text-xs text-gray-500 border border-[#30363d] rounded px-3 py-2 bg-[#161b22]">
-        Last {entries.length} draft(s) saved — FR-15 Audit Trail
+        Last {entries.length} audit event(s) — drafts, human edits, and AI suggestions — FR-15
       </div>
       {entries.map(e => (
-        <div key={e.id} className="p-3 rounded-lg border border-[#30363d] bg-[#161b22] space-y-1">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs text-gray-500 font-mono">#{e.id}</span>
-            <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${e.compliant ? 'bg-green-900 text-green-300' : 'bg-red-900 text-red-300'}`}>
-              {e.compliant ? 'Compliant' : 'Non-compliant'}
-            </span>
-            {e.source === 'human_edit' && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-purple-900 text-purple-300 font-semibold">Human Edit</span>
-            )}
-            <span className="text-xs text-gray-500 ml-auto">{e.created_at?.slice(0, 16).replace('T', ' ')}</span>
+        e.type === 'ai_suggestions' ? (
+          <div key={`sugg-${e.id}`} className="p-3 rounded-lg border border-[#30363d] bg-[#161b22] space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-gray-500 font-mono">#{e.id}</span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-blue-900 text-blue-300 font-semibold">AI Suggestions</span>
+              <span className="text-xs text-gray-500 ml-auto">{e.created_at?.slice(0, 16).replace('T', ' ')}</span>
+            </div>
+            <div className="text-sm text-gray-200 font-medium">
+              {e.department}{e.draft_id ? ` · draft #${e.draft_id}` : ''}
+            </div>
+            <div className="flex items-center gap-3 text-xs text-gray-400">
+              <span>{e.unverified_references ?? 0} unverified ref(s)</span>
+              <span>·</span>
+              <span>{e.conflicts_flagged ?? 0} conflict(s) flagged</span>
+              <span>·</span>
+              <span>{e.glossary_mismatches ?? 0} glossary mismatch(es)</span>
+            </div>
           </div>
-          <div className="text-sm text-gray-200 font-medium truncate">{e.subject}</div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500">{e.department}</span>
-            <span className="text-xs text-gray-600">·</span>
-            <span className="text-xs text-gray-400">MOP score: <span className="font-semibold">{e.compliance_score}</span></span>
+        ) : (
+          <div key={`draft-${e.id}`} className="p-3 rounded-lg border border-[#30363d] bg-[#161b22] space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-gray-500 font-mono">#{e.id}</span>
+              <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${e.compliant ? 'bg-green-900 text-green-300' : 'bg-red-900 text-red-300'}`}>
+                {e.compliant ? 'Compliant' : 'Non-compliant'}
+              </span>
+              {e.source === 'human_edit' && (
+                <span className="text-xs px-2 py-0.5 rounded-full bg-purple-900 text-purple-300 font-semibold">Human Edit</span>
+              )}
+              <span className="text-xs text-gray-500 ml-auto">{e.created_at?.slice(0, 16).replace('T', ' ')}</span>
+            </div>
+            <div className="text-sm text-gray-200 font-medium truncate">{e.subject}</div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-gray-500">{e.department}</span>
+              <span className="text-xs text-gray-600">·</span>
+              <span className="text-xs text-gray-400">MOP score: <span className="font-semibold">{e.compliance_score}</span></span>
+            </div>
           </div>
-        </div>
+        )
       ))}
     </div>
   )

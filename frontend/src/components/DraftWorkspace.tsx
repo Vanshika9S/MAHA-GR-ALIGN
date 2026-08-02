@@ -3,6 +3,7 @@ import type { PrecedentSuggestion } from '../api'
 
 interface Props {
   onExportDocx: () => void
+  onExportPdf: () => void
   onUpload: (file: File) => void
   uploadLoading: boolean
   originalText: string
@@ -30,31 +31,6 @@ interface Props {
   onSuggestPrecedents: () => void
   precedentsLoading: boolean
   onAddPrecedentRef: (grNumber: string) => void
-}
-
-function handleSavePdf(subject: string, draftText: string) {
-  const win = window.open('', '_blank')
-  if (!win) return
-  win.document.write(`<!DOCTYPE html>
-<html>
-<head>
-  <title>${subject || 'Government Resolution'}</title>
-  <style>
-    body { font-family: 'Times New Roman', serif; font-size: 12pt; margin: 2.5cm 3cm 2.5cm 2.5cm; color: #000; }
-    h1 { font-size: 14pt; text-align: center; margin-bottom: 4px; }
-    .subtitle { text-align: center; font-size: 11pt; margin-bottom: 20px; color: #333; }
-    pre { white-space: pre-wrap; font-family: inherit; font-size: 12pt; line-height: 1.7; }
-    @media print { body { margin: 2cm; } }
-  </style>
-</head>
-<body>
-  <h1>GOVERNMENT OF MAHARASHTRA</h1>
-  <div class="subtitle">Government Resolution</div>
-  <pre>${draftText.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</pre>
-  <script>window.onload = () => { window.print(); }<\/script>
-</body>
-</html>`)
-  win.document.close()
 }
 
 /** Simple line-diff: returns segments tagged added/removed/unchanged */
@@ -104,7 +80,7 @@ export default function DraftWorkspace({
   aiLoading, analyzeLoading,
   analyzed, marathiText, onTranslate, translateLoading, showMarathi,
   setShowMarathi, translatedFor, precedents, onSuggestPrecedents,
-  precedentsLoading, onAddPrecedentRef, onExportDocx,
+  precedentsLoading, onAddPrecedentRef, onExportDocx, onExportPdf,
   onUpload, uploadLoading, originalText,
 }: Props) {
   const fileRef = useRef<HTMLInputElement>(null)
@@ -214,9 +190,9 @@ export default function DraftWorkspace({
             </button>
           )}
 
-          {/* PDF button */}
+          {/* PDF button — FR-16, now server-generated */}
           <button
-            onClick={() => handleSavePdf(subject, draftText)}
+            onClick={onExportPdf}
             disabled={!analyzed}
             title={analyzed ? 'Save as PDF' : 'Run Analyze Draft first'}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition-colors ${

@@ -40,6 +40,21 @@ async def init_db():
                 value TEXT NOT NULL
             )
         """)
+        # FR-15: audit trail of individual AI suggestions (reference/conflict/
+        # glossary flags produced by /api/align), separate from the drafts
+        # table which only stores final draft snapshots.
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS ai_suggestions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT DEFAULT (datetime('now')),
+                draft_id INTEGER,
+                department TEXT NOT NULL,
+                unverified_references INTEGER DEFAULT 0,
+                conflicts_flagged INTEGER DEFAULT 0,
+                glossary_mismatches INTEGER DEFAULT 0,
+                details_json TEXT NOT NULL
+            )
+        """)
         await db.commit()
 
 
