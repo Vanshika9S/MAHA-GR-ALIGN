@@ -1,3 +1,5 @@
+import LiveDraftDemo from './LiveDraftDemo'
+
 interface Props {
   onEnter: () => void
 }
@@ -16,7 +18,7 @@ const FEATURES = [
   {
     icon: '🔗',
     title: 'Reference Tracking',
-    desc: 'GR numbers and Acts cited in your draft are automatically extracted and verified against a corpus of existing GRs.',
+    desc: 'GR numbers, circulars, court orders, and Acts cited in your draft are automatically extracted and verified against a corpus of existing GRs.',
   },
   {
     icon: '⚔️',
@@ -30,8 +32,8 @@ const FEATURES = [
   },
   {
     icon: '📄',
-    title: 'Save as PDF',
-    desc: 'Export your finalized GR draft as a formatted PDF document ready for official circulation.',
+    title: 'Save as PDF or Word',
+    desc: 'Export your finalized GR draft as a formatted PDF or DOCX document, ready for official circulation.',
   },
 ]
 
@@ -63,8 +65,8 @@ const STEPS = [
   },
   {
     number: '06',
-    title: 'Save as PDF',
-    desc: 'Once satisfied, click the PDF button (active after analysis) to export a clean, formatted Government Resolution document.',
+    title: 'Save as PDF or Word',
+    desc: 'Once satisfied, use the PDF or DOCX button (active after analysis) to export a clean, formatted Government Resolution document.',
   },
 ]
 
@@ -78,13 +80,13 @@ const DEPARTMENTS = [
 
 export default function HomePage({ onEnter }: Props) {
   return (
-    <div className="min-h-screen bg-[#0d1117] text-gray-100">
+    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
 
       {/* Nav */}
-      <nav className="flex items-center justify-between px-8 py-4 border-b border-[#21262d]">
+      <nav className="flex items-center justify-between px-8 py-4 border-b border-[var(--bg-hover)]">
         <div className="flex items-center gap-2">
           <span className="text-xl">🏛️</span>
-          <span className="text-lg font-bold text-white">GR-</span>
+          <span className="text-lg font-bold text-[var(--text-heading)]">GR-</span>
           <span className="text-lg font-bold text-orange-400">Setu</span>
         </div>
         <button
@@ -95,32 +97,37 @@ export default function HomePage({ onEnter }: Props) {
         </button>
       </nav>
 
-      {/* Hero */}
-      <section className="max-w-4xl mx-auto px-8 pt-20 pb-16 text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-orange-800 bg-orange-950/30 text-orange-400 text-xs font-semibold mb-6 uppercase tracking-widest">
-          Maharashtra Government · AI-Assisted
+      {/* Hero — the demo document IS the pitch, not a paragraph describing it */}
+      <section className="max-w-6xl mx-auto px-8 pt-16 pb-20 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center">
+        <div>
+          <div className="text-[11px] tracking-[0.25em] text-orange-400 font-semibold mb-5 uppercase">
+            Maharashtra Government · Digital Secretariat
+          </div>
+          <h1 className="font-display text-[2.75rem] sm:text-5xl font-semibold text-[var(--text-heading)] leading-[1.08] mb-5">
+            Every GR, drafted<br />
+            like the <span className="italic text-orange-400">last officer</span><br />
+            already read it.
+          </h1>
+          <p className="text-[var(--text-secondary)] text-base max-w-md mb-9 leading-relaxed">
+            GR-Setu drafts, cross-checks, and stamps Government Resolutions against the Manual of Office Procedure, existing precedent, and every other department's GRs — before a human reviewer ever sees it.
+          </p>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={onEnter}
+              className="px-7 py-3 rounded-lg bg-orange-500 hover:bg-orange-400 text-white font-semibold text-sm transition-colors"
+            >
+              Start Drafting →
+            </button>
+            <a
+              href="#how-it-works"
+              className="px-7 py-3 rounded-lg border border-[var(--border-default)] text-[var(--text-secondary)] hover:bg-[var(--bg-card)] font-semibold text-sm transition-colors"
+            >
+              See how it works
+            </a>
+          </div>
         </div>
-        <h1 className="text-5xl font-bold text-white leading-tight mb-4">
-          Draft Government Resolutions<br />
-          <span className="text-orange-400">faster, smarter, compliant.</span>
-        </h1>
-        <p className="text-gray-400 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
-          GR-Setu is an AI-powered tool for Maharashtra government officers to draft, validate, and align Government Resolutions — ensuring MOP compliance, conflict-free policy, and consistent bilingual terminology.
-        </p>
-        <div className="flex items-center justify-center gap-4">
-          <button
-            onClick={onEnter}
-            className="px-8 py-3 rounded-lg bg-orange-500 hover:bg-orange-400 text-white font-semibold text-base transition-colors"
-          >
-            Start Drafting →
-          </button>
-          <a
-            href="#how-it-works"
-            className="px-8 py-3 rounded-lg border border-[#30363d] text-gray-300 hover:bg-[#161b22] font-semibold text-base transition-colors"
-          >
-            See How It Works
-          </a>
-        </div>
+
+        <LiveDraftDemo />
       </section>
 
       {/* Supported Departments */}
@@ -137,47 +144,47 @@ export default function HomePage({ onEnter }: Props) {
 
       {/* Features */}
       <section className="max-w-5xl mx-auto px-8 pb-20">
-        <h2 className="text-2xl font-bold text-white text-center mb-2">Everything you need in one place</h2>
-        <p className="text-gray-500 text-center mb-10 text-sm">Six integrated capabilities built for Maharashtra GR drafting workflow</p>
+        <h2 className="font-display text-2xl font-semibold text-[var(--text-heading)] text-center mb-2">Everything you need in one place</h2>
+        <p className="text-gray-500 text-center mb-10 text-sm">Six integrated capabilities built for the Maharashtra GR drafting workflow</p>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {FEATURES.map((f, i) => (
-            <div key={i} className="p-5 rounded-xl border border-[#21262d] bg-[#161b22] hover:border-[#30363d] transition-colors">
+            <div key={i} className="p-5 rounded-md border border-[var(--bg-hover)] bg-[var(--bg-card)] hover:border-orange-800/60 transition-colors" style={{ boxShadow: 'var(--card-shadow)' }}>
               <div className="text-2xl mb-3">{f.icon}</div>
-              <h3 className="text-sm font-bold text-white mb-2">{f.title}</h3>
-              <p className="text-xs text-gray-400 leading-relaxed">{f.desc}</p>
+              <h3 className="text-sm font-bold text-[var(--text-heading)] mb-2">{f.title}</h3>
+              <p className="text-xs text-gray-500 leading-relaxed">{f.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="border-t border-[#21262d] py-20 px-8">
+      <section id="how-it-works" className="border-t border-[var(--bg-hover)] py-20 px-8">
         <div className="max-w-3xl mx-auto">
-          <h2 className="text-2xl font-bold text-white text-center mb-2">How to use GR-Setu</h2>
+          <h2 className="font-display text-2xl font-semibold text-[var(--text-heading)] text-center mb-2">How to use GR-Setu</h2>
           <p className="text-gray-500 text-center mb-12 text-sm">Six steps from blank page to a compliant, conflict-checked GR</p>
-          <div className="space-y-6">
+          <ol className="relative">
             {STEPS.map((s, i) => (
-              <div key={i} className="flex gap-5">
-                <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-[#161b22] border border-[#30363d] flex items-center justify-center">
-                  <span className="text-xs font-bold text-orange-400">{s.number}</span>
-                </div>
-                <div className="pt-1">
-                  <h3 className="text-sm font-bold text-white mb-1">{s.title}</h3>
-                  <p className="text-sm text-gray-400 leading-relaxed">{s.desc}</p>
-                </div>
+              <li key={i} className="flex gap-5 pb-8 last:pb-0 relative">
                 {i < STEPS.length - 1 && (
-                  <div className="absolute ml-6 mt-12 w-px h-6 bg-[#30363d]" style={{ marginLeft: '23px', marginTop: '48px', position: 'relative', left: '-100%' }} />
+                  <div className="absolute left-6 top-12 bottom-0 w-px bg-[var(--border-default)]" aria-hidden="true" />
                 )}
-              </div>
+                <div className="flex-shrink-0 w-12 h-12 rounded-full bg-[var(--bg-card)] border border-[var(--border-default)] flex items-center justify-center z-10" style={{ boxShadow: 'var(--card-shadow)' }}>
+                  <span className="font-display text-xs font-bold text-orange-400">{s.number}</span>
+                </div>
+                <div className="pt-1.5">
+                  <h3 className="text-sm font-bold text-[var(--text-heading)] mb-1">{s.title}</h3>
+                  <p className="text-sm text-gray-500 leading-relaxed">{s.desc}</p>
+                </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="border-t border-[#21262d] py-16 px-8 text-center">
-        <h2 className="text-2xl font-bold text-white mb-3">Ready to draft your GR?</h2>
-        <p className="text-gray-400 text-sm mb-8">Select your department, add your notes, and let AI handle the rest.</p>
+      <section className="border-t border-[var(--bg-hover)] py-16 px-8 text-center">
+        <h2 className="font-display text-2xl font-semibold text-[var(--text-heading)] mb-3">Ready to draft your GR?</h2>
+        <p className="text-gray-500 text-sm mb-8">Select your department, add your notes, and let AI handle the rest.</p>
         <button
           onClick={onEnter}
           className="px-10 py-3 rounded-lg bg-orange-500 hover:bg-orange-400 text-white font-semibold text-base transition-colors"
@@ -187,7 +194,7 @@ export default function HomePage({ onEnter }: Props) {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#21262d] px-8 py-6 text-center text-xs text-gray-600">
+      <footer className="border-t border-[var(--bg-hover)] px-8 py-6 text-center text-xs text-gray-600">
         GR-Setu · Maharashtra Government Resolution Drafting & Alignment Tool · Powered by LLaMA 3.3 70B via Groq
       </footer>
     </div>

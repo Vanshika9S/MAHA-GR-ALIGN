@@ -41,6 +41,14 @@ html.light {
   .font-devanagari {
     font-family: 'Noto Sans Devanagari', 'Mangal', 'Kokila', serif;
   }
+  /* Serif display face for the homepage's gazette/document-style headline —
+     Inter (body) alone reads as generic SaaS; this signals "official record". */
+  .font-display {
+    font-family: 'Spectral', 'Source Serif 4', Georgia, serif;
+  }
+  .font-display-sc {
+    font-family: 'Spectral SC', 'Spectral', Georgia, serif;
+  }
   * {
     box-sizing: border-box;
   }
