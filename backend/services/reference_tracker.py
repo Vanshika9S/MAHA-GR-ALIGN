@@ -1,6 +1,9 @@
 import re
 import aiosqlite
-from db import DB_PATH
+try:
+    from ..db import DB_PATH
+except ImportError:  # pragma: no cover - local execution fallback
+    from db import DB_PATH
 
 # Standard modern format: DEPT/YYYY/CR-NNN/OFFICE-N  (e.g. FIN/2024/CR-15/FIN-1)
 GR_PATTERN = re.compile(r"\b([A-Z]{2,6}/\d{4}/CR-\d+/[A-Z0-9-]+)\b")

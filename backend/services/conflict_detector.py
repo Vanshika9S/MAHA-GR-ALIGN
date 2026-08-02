@@ -1,10 +1,16 @@
 import json
 import re
 import aiosqlite
-from db import DB_PATH
-from services.claude_client import complete
-from services import vector_index
-from services.links import gr_source_url
+try:
+    from ..db import DB_PATH
+    from ..services.claude_client import complete
+    from ..services import vector_index
+    from ..services.links import gr_source_url
+except ImportError:  # pragma: no cover - local execution fallback
+    from db import DB_PATH
+    from services.claude_client import complete
+    from services import vector_index
+    from services.links import gr_source_url
 
 # FR-6 / Acceptance Criterion 2: a conflict is only surfaced to the user once
 # its similarity score clears this floor. Keeps low-confidence LLM guesses

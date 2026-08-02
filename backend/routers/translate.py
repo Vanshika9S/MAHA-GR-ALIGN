@@ -1,6 +1,9 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from services.claude_client import complete
+try:
+    from ..services.claude_client import complete
+except ImportError:  # pragma: no cover - local execution fallback
+    from services.claude_client import complete
 
 router = APIRouter(prefix="/api", tags=["translate"])
 

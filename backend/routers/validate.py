@@ -1,6 +1,9 @@
 from fastapi import APIRouter
 from pydantic import BaseModel
-from services.text_draft_validator import validate_free_text_draft
+try:
+    from ..services.text_draft_validator import validate_free_text_draft
+except ImportError:  # pragma: no cover - local execution fallback
+    from services.text_draft_validator import validate_free_text_draft
 
 router = APIRouter(prefix="/api", tags=["validate"])
 

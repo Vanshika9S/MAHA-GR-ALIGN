@@ -4,9 +4,14 @@ from datetime import date
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from services.claude_client import complete
-from services.template_validator import validate_draft
-from db import get_db
+try:
+    from ..services.claude_client import complete
+    from ..services.template_validator import validate_draft
+    from ..db import get_db
+except ImportError:  # pragma: no cover - local execution fallback
+    from services.claude_client import complete
+    from services.template_validator import validate_draft
+    from db import get_db
 
 router = APIRouter(prefix="/api", tags=["draft"])
 

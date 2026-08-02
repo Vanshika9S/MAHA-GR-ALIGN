@@ -1,8 +1,13 @@
 import json
 import aiosqlite
-from db import DB_PATH
-from services.claude_client import complete
-from services.links import gr_source_url
+try:
+    from ..db import DB_PATH
+    from ..services.claude_client import complete
+    from ..services.links import gr_source_url
+except ImportError:  # pragma: no cover - local execution fallback
+    from db import DB_PATH
+    from services.claude_client import complete
+    from services.links import gr_source_url
 
 
 async def suggest_precedents(subject: str, purpose: str, department: str) -> dict:
