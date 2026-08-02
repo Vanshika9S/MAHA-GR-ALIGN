@@ -1,9 +1,16 @@
+import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from db import init_db, seed_corpus
-from routers import draft, align, translate, validate, precedents, export, upload
-from services import vector_index
+
+try:
+    from .db import init_db, seed_corpus
+    from .routers import draft, align, translate, validate, precedents, export, upload
+    from .services import vector_index
+except ImportError:  # pragma: no cover - local execution fallback
+    from db import init_db, seed_corpus
+    from routers import draft, align, translate, validate, precedents, export, upload
+    from services import vector_index
 
 
 @asynccontextmanager
@@ -16,9 +23,19 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MAHA-GR-Align API", version="1.0.0", lifespan=lifespan)
 
+allowed_origins = [
+    origin.strip()
+    for origin in os.getenv(
+        "CORS_ALLOWED_ORIGINS",
+        "http://localhost:5173,http://localhost:3000,https://maha-gr-align.vercel.app",
+    ).split(",")
+    if origin.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000"],
+    allow_origins=allowed_origins,
+    allow_origin_regex=os.getenv("CORS_ALLOWED_REGEX", r"https://.*\.vercel\.app"),
     allow_methods=["*"],
     allow_headers=["*"],
 )

@@ -26,7 +26,11 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.decomposition import TruncatedSVD
 from sklearn.preprocessing import normalize
 import aiosqlite
-from db import DB_PATH
+
+try:
+    from ..db import DB_PATH
+except ImportError:  # pragma: no cover - local execution fallback
+    from db import DB_PATH
 
 # Dimensionality of the dense embedding space. Kept modest since the corpus
 # is small (tens-hundreds of GRs); raise this as the corpus grows.

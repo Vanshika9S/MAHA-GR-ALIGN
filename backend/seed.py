@@ -1,5 +1,8 @@
 import asyncio
-from db import init_db, seed_corpus
+try:
+    from .db import init_db, seed_corpus
+except ImportError:  # pragma: no cover - local execution fallback
+    from db import init_db, seed_corpus
 
 async def main():
     await init_db()

@@ -1,6 +1,9 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from services.precedent_suggester import suggest_precedents
+try:
+    from ..services.precedent_suggester import suggest_precedents
+except ImportError:  # pragma: no cover - local execution fallback
+    from services.precedent_suggester import suggest_precedents
 
 router = APIRouter(prefix="/api", tags=["precedents"])
 

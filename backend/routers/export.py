@@ -11,7 +11,10 @@ from reportlab.lib.units import cm
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_RIGHT
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, ListFlowable, ListItem
-from db import get_db
+try:
+    from ..db import get_db
+except ImportError:  # pragma: no cover - local execution fallback
+    from db import get_db
 
 router = APIRouter(prefix="/api", tags=["export"])
 
